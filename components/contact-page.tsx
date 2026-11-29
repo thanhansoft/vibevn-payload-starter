@@ -1,0 +1,88 @@
+import { DynamicForm } from "@/components/dynamic-form";
+import { Icon } from "@/components/icon";
+import { SelectedProducts } from "@/components/quote-cart";
+import { telHref, type FormConfig } from "@/lib/data";
+import type { ContactInfo } from "@/lib/vibevn/payload-client";
+
+// Contact details (each with its icon; hotline and email open the phone and
+// mail apps) beside the form the business set up in Payload. The quote page
+// adds the products the visitor picked.
+export function ContactPage({
+  contact,
+  description,
+  form,
+  kind,
+  productsBase,
+}: {
+  contact: ContactInfo;
+  description: string;
+  form: FormConfig | null;
+  kind: "contact" | "quote";
+  productsBase?: string;
+}) {
+  const phone = contact.hotline || contact.phone;
+  const channels = [
+    {
+      label: "Hotline",
+      icon: "phone",
+      value: phone,
+      href: phone ? telHref(phone) : undefined,
+    },
+    {
+      label: "Email",
+      icon: "mail",
+      value: contact.email,
+      href: contact.email ? `mailto:${contact.email}` : undefined,
+    },
+    { label: "Địa chỉ", icon: "pin", value: contact.address },
+    { label: "Giờ làm việc", icon: "clock", value: contact.workingHours },
+  ];
+  const visibleChannels = channels.filter((channel) => channel.value);
+  return (
+    <div className="container page contact-page">
+      {!!visibleChannels.length && (
+        <section className="contact-channels">
+          <h2>Thông tin liên hệ</h2>
+          <dl>
+            {visibleChannels.map((channel) => (
+              <div className="contact-channel" key={channel.label}>
+                <span className="contact-channel-icon">
+                  <Icon name={channel.icon} />
+                </span>
+                <div>
+                  <dt>{channel.label}</dt>
+                  <dd>
+                    {channel.href ? (
+                      <a href={channel.href}>{channel.value}</a>
+                    ) : (
+                      channel.value
+                    )}
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      <section className="contact-message">
+        {kind === "quote" && (
+          <SelectedProducts
+            title={form?.selectedTitle ?? ""}
+            empty={form?.selectedEmpty ?? ""}
+            {...(productsBase ? { productsBase } : {})}
+          />
+        )}
+        <h2>
+          {kind === "quote" ? "Thông tin yêu cầu báo giá" : "Gửi lời nhắn"}
+        </h2>
+        {description && <p>{description}</p>}
+        <DynamicForm
+          form={form}
+          kind={kind}
+          {...(contact.successTitle ? { success: contact.successTitle } : {})}
+          {...(contact.errorMsg ? { failure: contact.errorMsg } : {})}
+        />
+      </section>
+    </div>
+  );
+}

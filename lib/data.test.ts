@@ -12,6 +12,7 @@ import {
   navigation,
   oldPriceText,
   priceText,
+  resolveLink,
   withDefaults,
 } from "./data";
 
@@ -19,21 +20,62 @@ describe("withDefaults", () => {
   it("uses the template's text when the tenant has none", () => {
     expect(withDefaults({})).toEqual(defaults);
     expect(withDefaults(null)).toEqual(defaults);
+    expect(withDefaults({ heroHeadline: "Khoá cũ không còn" })).toEqual(
+      defaults,
+    );
   });
 
-  it("keeps the customer's values and drops ones of the wrong kind", () => {
+  it("keeps the customer's values at any depth and drops wrong kinds", () => {
     const content = withDefaults({
-      heroTitle: "Sửa máy lạnh",
-      yearsExperience: "nhiều",
-      usp: [{ title: "A" }],
-      stats: defaults.stats.map((stat) => ({ ...stat, value: "1" })),
-      noticeText: "  ",
+      hero: {
+        slides: [{ headline: "Sửa máy lạnh", specs: [{ text: "Nhanh" }] }],
+      },
+      stats: { show: "có", items: [{ value: "500+" }] },
+      faq: "không phải object",
+      testimonials: { show: true },
+      announcementText: "  ",
     });
-    expect(content.heroTitle).toBe("Sửa máy lạnh");
-    expect(content.yearsExperience).toBe(defaults.yearsExperience);
-    expect(content.usp).toEqual(defaults.usp);
-    expect(content.stats.map((stat) => stat.value)).toEqual(["1", "1", "1"]);
-    expect(content.noticeText).toBeNull();
+    expect(content.hero.slides).toHaveLength(defaults.hero.slides.length);
+    expect(content.hero.slides[0]!.headline).toBe("Sửa máy lạnh");
+    // Missing keys inside a changed item come from the template.
+    expect(content.hero.slides[0]!.badge).toBe(defaults.hero.slides[0]!.badge);
+    expect(content.hero.slides[0]!.specs.map((spec) => spec.text)).toEqual([
+      "Nhanh",
+      defaults.hero.slides[0]!.specs[1]!.text,
+      defaults.hero.slides[0]!.specs[2]!.text,
+    ]);
+    expect(content.hero.slides[1]).toEqual(defaults.hero.slides[1]);
+    expect(content.stats.show).toBe(defaults.stats.show);
+    expect(content.stats.items[0]!.value).toBe("500+");
+    expect(content.stats.items[0]!.label).toBe(defaults.stats.items[0]!.label);
+    expect(content.faq).toEqual(defaults.faq);
+    expect(content.testimonials.show).toBe(true);
+    expect(content.announcementText).toBeNull();
+  });
+});
+
+describe("resolveLink", () => {
+  const routes = { contact: "lien-he-ngay", quote: "bao-gia", services: "dv" };
+
+  it("follows the tenant's module paths", () => {
+    expect(resolveLink("/lien-he", routes)).toBe("/lien-he-ngay");
+    expect(resolveLink("/dich-vu/sua-may", routes)).toBe("/dv/sua-may");
+    expect(resolveLink("/bao-gia", routes)).toBe("/bao-gia");
+    expect(resolveLink("/gioi-thieu", routes)).toBe("/gioi-thieu");
+  });
+
+  it("sends links to missing modules to the contact page", () => {
+    expect(resolveLink("/san-pham", routes)).toBe("/lien-he-ngay");
+    expect(resolveLink("/san-pham", {})).toBeUndefined();
+  });
+
+  it("keeps outside links and drops unsafe ones", () => {
+    expect(resolveLink("https://zalo.me/0900", routes)).toBe(
+      "https://zalo.me/0900",
+    );
+    expect(resolveLink("tel:0900", routes)).toBe("tel:0900");
+    expect(resolveLink("javascript:alert(1)", routes)).toBeUndefined();
+    expect(resolveLink("", routes)).toBeUndefined();
   });
 });
 

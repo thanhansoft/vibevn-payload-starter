@@ -12,53 +12,228 @@ import {
 } from "@/lib/vibevn/site";
 
 // The template's own text: vibevn.content.json, stored per business on
-// Payload (custom-data). Payload always returns this exact shape.
-export interface Content {
-  noticeText: string | null;
-  heroTitle: string;
-  heroSubtitle: string;
-  heroCtaLabel: string;
-  heroImage: string;
-  aboutTitle: string;
-  aboutBody: string;
-  aboutImage: string;
-  yearsExperience: number;
-  showStats: boolean;
-  stats: Array<{ value: string; label: string }>;
-  uspTitle: string;
-  usp: Array<{ title: string; description: string }>;
-  servicesTitle: string;
-  servicesIntro: string;
-  productsTitle: string;
-  newsTitle: string;
-  ctaTitle: string;
-  ctaBody: string;
+// Payload (custom-data). Payload always returns this exact shape. Key names
+// follow Payload's own blocks (hero slides, stats, features, testimonials…),
+// so the same content can later move into page blocks as it is.
+export interface Slide {
+  badge: string;
+  headline: string;
+  highlight: string;
+  headline2: string;
+  description: string;
+  image: string;
+  specs: Array<{ text: string }>;
+  ctaText: string;
+  link: string;
+  ctaText2: string;
+  link2: string;
 }
 
-const base = defaults as Content;
+export interface ListBlock {
+  tagline: string;
+  title: string;
+  description: string;
+  limit: number;
+  filterType?: string;
+}
 
-// Payload merges onto the defaults already; this only guards against a value
-// of the wrong kind so a section never breaks the page.
-export function withDefaults(data: unknown): Content {
-  if (!data || typeof data !== "object" || Array.isArray(data)) return base;
-  const given = data as Record<string, unknown>;
-  const out: Record<string, unknown> = {};
-  for (const [key, fallback] of Object.entries(base)) {
-    const value = given[key];
-    if (fallback === null)
-      out[key] = typeof value === "string" && value.trim() ? value : null;
-    else if (Array.isArray(fallback))
-      out[key] =
-        Array.isArray(value) && value.length === fallback.length
-          ? value.map((item, index) =>
-              item && typeof item === "object"
-                ? { ...(fallback[index] as object), ...item }
-                : fallback[index],
-            )
-          : fallback;
-    else out[key] = typeof value === typeof fallback ? value : fallback;
+export interface Content {
+  announcementText: string | null;
+  hero: { slides: Slide[] };
+  stats: {
+    show: boolean;
+    items: Array<{ icon: string; value: string; label: string }>;
+  };
+  about: {
+    tagline: string;
+    title: string;
+    description: string;
+    image: string;
+    badgeText: string;
+  };
+  features: {
+    tagline: string;
+    title: string;
+    description: string;
+    items: Array<{ icon: string; title: string; desc: string }>;
+  };
+  serviceList: ListBlock;
+  personSpotlight: {
+    show: boolean;
+    tagline: string;
+    title: string;
+    avatarImage: string;
+    name: string;
+    role: string;
+    roleSub: string;
+    quote: string;
+    badges: Array<{ icon: string; title: string }>;
+    commitmentsTitle: string;
+    commitments: Array<{ title: string; desc: string }>;
+    buttonText: string;
+    buttonLink: string;
+  };
+  productList: ListBlock;
+  process: {
+    tagline: string;
+    title: string;
+    items: Array<{ title: string; desc: string }>;
+  };
+  audience: { tagline: string; title: string; items: Array<{ label: string }> };
+  testimonials: {
+    show: boolean;
+    tagline: string;
+    title: string;
+    items: Array<{
+      rating: number;
+      content: string;
+      authorName: string;
+      authorRole: string;
+      avatar: string | null;
+    }>;
+  };
+  faq: {
+    tagline: string;
+    title: string;
+    items: Array<{ question: string; answer: string }>;
+  };
+  newsList: ListBlock;
+  cta: {
+    tagline: string;
+    headline: string;
+    highlight: string;
+    headline2: string;
+    description: string;
+    primaryLabel: string;
+    primaryLink: string;
+    secondaryLabel: string;
+    secondaryLink: string;
+  };
+  contactSection: { title: string; description: string };
+  searchKeywords: string[];
+}
+
+const base = defaults as unknown as Content;
+
+// Payload merges onto the defaults already; this guards against a value of
+// the wrong kind at any depth, so a section never breaks the page. Lists keep
+// the template's length; null in the template means "may be left empty".
+function mergeShape(value: unknown, fallback: unknown): unknown {
+  if (fallback === null)
+    return typeof value === "string" && value.trim() ? value : null;
+  if (Array.isArray(fallback))
+    return fallback.map((item, index) =>
+      mergeShape(Array.isArray(value) ? value[index] : undefined, item),
+    );
+  if (fallback && typeof fallback === "object") {
+    const given =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : {};
+    return Object.fromEntries(
+      Object.entries(fallback).map(([key, item]) => [
+        key,
+        mergeShape(given[key], item),
+      ]),
+    );
   }
-  return out as unknown as Content;
+  return typeof value === typeof fallback ? value : fallback;
+}
+
+export function withDefaults(data: unknown): Content {
+  return mergeShape(data, base) as Content;
+}
+
+// Links in the content use Infocom's default module paths ("/lien-he",
+// "/bao-gia"…); a tenant may have renamed a module, so they follow its routes.
+const defaultPaths: Record<string, string> = {
+  "lien-he": "contact",
+  "bao-gia": "quote",
+  "san-pham": "products",
+  "dich-vu": "services",
+  "tin-tuc": "news",
+};
+
+export function resolveLink(
+  link: string | null | undefined,
+  routes: Record<string, string>,
+): string | undefined {
+  const value = (link ?? "").trim();
+  if (!value) return undefined;
+  if (/^(https?:|tel:|mailto:|#)/i.test(value)) return value;
+  if (!value.startsWith("/")) return undefined;
+  const [first = "", ...rest] = value.slice(1).split("/");
+  const module = defaultPaths[first];
+  if (!module) return value;
+  // A link to a module the site does not have goes to the contact page.
+  const target = routes[module] ?? routes.contact;
+  return target ? `/${[target, ...rest].filter(Boolean).join("/")}` : undefined;
+}
+
+// The form the customer configures in Payload for a module (contact, quote):
+// its fields, button text and, for quotes, the selected-products panel.
+export const loadForm = cache(
+  async (
+    data: SiteData,
+    module: "contact" | "quote",
+  ): Promise<FormConfig | null> => {
+    if (!data.routes[module]) return null;
+    const page = await data.client
+      .getModulePage(module, data.site.locale)
+      .catch(() => null);
+    const block = page?.layout?.find(
+      (item) =>
+        item.blockType === "contactForm" ||
+        item.blockType === "quoteRequestForm",
+    );
+    const fields = (block?.formFields ?? [])
+      .filter((field) => /^[a-zA-Z][a-zA-Z0-9_]{0,40}$/.test(field.name ?? ""))
+      .map((field) => ({
+        name: field.name,
+        label: field.label || field.name,
+        type: field.type ?? "text",
+        width: field.width === "half" ? ("half" as const) : ("full" as const),
+        required: Boolean(field.required),
+        options: (field.options ?? [])
+          .map((option) =>
+            typeof option === "string"
+              ? { label: option, value: option }
+              : {
+                  label: option.label || option.value || "",
+                  value: option.value || option.label || "",
+                },
+          )
+          .filter((option) => option.value),
+        // Placeholders and the cost estimate are left out: Payload's defaults
+        // for them describe another trade until the customer edits them.
+      }));
+    return {
+      fields,
+      submitText: typeof block?.submitText === "string" ? block.submitText : "",
+      selectedTitle:
+        typeof block?.selectedProductsTitle === "string"
+          ? block.selectedProductsTitle
+          : "",
+      selectedEmpty:
+        typeof block?.selectedProductsEmptyText === "string"
+          ? block.selectedProductsEmptyText
+          : "",
+    };
+  },
+);
+
+export interface FormConfig {
+  fields: Array<{
+    name: string;
+    label: string;
+    type: string;
+    width: "half" | "full";
+    required: boolean;
+    options: Array<{ label: string; value: string }>;
+  }>;
+  submitText: string;
+  selectedTitle: string;
+  selectedEmpty: string;
 }
 
 export interface SiteData {

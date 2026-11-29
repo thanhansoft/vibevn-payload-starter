@@ -1,10 +1,41 @@
 import { notFound } from "next/navigation";
 
-import { ContactForm } from "@/components/contact-form";
+import {
+  About,
+  Audience,
+  Cta,
+  Faq,
+  Features,
+  PersonSpotlight,
+  Process,
+  SectionHead,
+  Stats,
+  Testimonials,
+} from "@/components/blocks";
+import { DynamicForm } from "@/components/dynamic-form";
+import { HeroSlider, type HeroSlide } from "@/components/hero-slider";
+import { Icon } from "@/components/icon";
 import { Cards } from "@/components/sections";
-import { loadSite, telHref } from "@/lib/data";
+import {
+  loadForm,
+  loadSite,
+  resolveLink,
+  telHref,
+  type ListBlock,
+} from "@/lib/data";
 
 export const revalidate = 60;
+
+// Payload list filters: latest, featured (isFeatured), best_seller.
+function filterOf(block: ListBlock) {
+  if (block.filterType === "featured") return { isFeatured: { equals: true } };
+  if (block.filterType === "best_seller")
+    return { isBestSeller: { equals: true } };
+  return undefined;
+}
+
+const limitOf = (block: ListBlock, max: number) =>
+  Math.max(1, Math.min(max, Math.round(block.limit) || max));
 
 export default async function Home({
   params,
@@ -14,148 +45,178 @@ export default async function Home({
   const data = await loadSite((await params).site);
   if (!data) notFound();
   const { content, contact, routes, client, site } = data;
-  // Lists come from the modules: the customer adds and removes items in Payload.
-  const [services, products, news] = await Promise.all([
+  const link = (value: string) => resolveLink(value, routes);
+  const latestProducts = () =>
+    client.find("products", {
+      sort: "-createdAt",
+      limit: limitOf(content.productList, 12),
+      locale: site.locale,
+    });
+
+  const [services, products, news, form] = await Promise.all([
     routes.services
-      ? client.find("services", { sort: "sort", limit: 6, locale: site.locale })
-      : null,
-    routes.products
-      ? client.find("products", {
-          sort: "-createdAt",
-          limit: 6,
+      ? client.find("services", {
+          sort: "sort",
+          limit: limitOf(content.serviceList, 12),
           locale: site.locale,
         })
+      : null,
+    routes.products
+      ? filterOf(content.productList)
+        ? client
+            .find("products", {
+              where: filterOf(content.productList)!,
+              sort: "-createdAt",
+              limit: limitOf(content.productList, 12),
+              locale: site.locale,
+            })
+            // A filter with nothing in it yet shows the latest instead.
+            .then((result) => (result?.docs.length ? result : latestProducts()))
+        : latestProducts()
       : null,
     routes.news
       ? client.find("news-posts", {
+          ...(content.newsList.filterType === "featured"
+            ? { where: { isFeatured: { equals: true } } }
+            : {}),
           sort: "-publishedDate",
-          limit: 3,
+          limit: limitOf(content.newsList, 6),
           locale: site.locale,
         })
       : null,
+    loadForm(data, "contact"),
   ]);
+
+  const slides: HeroSlide[] = content.hero.slides
+    .filter((slide) => slide.headline)
+    .map((slide) => ({
+      badge: slide.badge,
+      headline: slide.headline,
+      highlight: slide.highlight,
+      headline2: slide.headline2,
+      description: slide.description,
+      image: slide.image,
+      specs: slide.specs.map((spec) => spec.text).filter(Boolean),
+      actions: [
+        { href: link(slide.link), label: slide.ctaText },
+        { href: link(slide.link2), label: slide.ctaText2 },
+      ].filter(
+        (action): action is { href: string; label: string } =>
+          !!action.href && !!action.label,
+      ),
+    }));
   const hotline = contact.hotline || contact.phone;
-  const paragraphs = content.aboutBody.split(/\n{2,}/).filter(Boolean);
+  const lists = [
+    {
+      key: "services",
+      block: content.serviceList,
+      base: routes.services,
+      list: services,
+    },
+    {
+      key: "products",
+      block: content.productList,
+      base: routes.products,
+      list: products,
+    },
+  ];
 
   return (
-    <main>
-      <section
-        className="hero"
-        style={{ backgroundImage: `url("${content.heroImage}")` }}
-      >
-        <div className="hero-shade">
-          <div className="container hero-body">
-            <h1>{content.heroTitle}</h1>
-            <p>{content.heroSubtitle}</p>
-            <div className="actions">
-              <a
-                className="button"
-                href={routes.contact ? `/${routes.contact}` : "#lien-he"}
-              >
-                {content.heroCtaLabel}
-              </a>
-              {hotline ? (
-                <a className="button ghost" href={telHref(hotline)}>
-                  Gọi {hotline}
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </section>
+    <main id="main-content">
+      <HeroSlider slides={slides} />
+      <Stats stats={content.stats} />
+      <Features block={content.features} />
 
-      {content.showStats ? (
-        <section className="stats container">
-          {content.stats.map((stat) => (
-            <div key={stat.label} className="stat">
-              <strong>{stat.value}</strong>
-              <span>{stat.label}</span>
-            </div>
-          ))}
-        </section>
-      ) : null}
-
-      <section className="container split">
-        <img src={content.aboutImage} alt={content.aboutTitle} loading="lazy" />
-        <div>
-          <h2>{content.aboutTitle}</h2>
-          {paragraphs.slice(0, 2).map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-          {content.yearsExperience > 0 ? (
-            <p className="badge">{content.yearsExperience}+ năm kinh nghiệm</p>
-          ) : null}
-          <a href="/gioi-thieu">Xem thêm về chúng tôi ›</a>
-        </div>
-      </section>
-
-      <section className="band">
-        <div className="container">
-          <h2>{content.uspTitle}</h2>
-          <div className="usp">
-            {content.usp.map((item) => (
-              <div key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
+      {lists.map(
+        ({ key, block, base, list }) =>
+          base &&
+          !!list?.docs.length && (
+            <section
+              className={key === "products" ? "section band" : "section"}
+              key={key}
+            >
+              <div className="container">
+                <SectionHead
+                  tagline={block.tagline}
+                  title={block.title}
+                  description={block.description}
+                  action={
+                    <a className="text-link" href={`/${base}`}>
+                      Xem tất cả <Icon name="arrow" size={18} />
+                    </a>
+                  }
+                />
+                <Cards
+                  docs={list.docs}
+                  base={base}
+                  showPrice={key === "products"}
+                />
               </div>
-            ))}
+            </section>
+          ),
+      )}
+
+      <PersonSpotlight
+        block={content.personSpotlight}
+        href={link(content.personSpotlight.buttonLink)}
+      />
+      <About block={content.about} href="/gioi-thieu" />
+      <Process block={content.process} />
+      <Audience block={content.audience} />
+      <Testimonials block={content.testimonials} />
+      <Faq block={content.faq} />
+
+      {routes.news && !!news?.docs.length && (
+        <section className="section band">
+          <div className="container">
+            <SectionHead
+              tagline={content.newsList.tagline}
+              title={content.newsList.title}
+              description={content.newsList.description}
+              action={
+                <a className="text-link" href={`/${routes.news}`}>
+                  Xem tất cả <Icon name="arrow" size={18} />
+                </a>
+              }
+            />
+            <Cards docs={news.docs} base={routes.news} showDate />
           </div>
-        </div>
-      </section>
-
-      {services && services.docs.length > 0 ? (
-        <section className="container">
-          <h2>{content.servicesTitle}</h2>
-          <p className="lead">{content.servicesIntro}</p>
-          <Cards docs={services.docs} base={routes.services!} />
-          {services.totalDocs > services.docs.length ? (
-            <p>
-              <a href={`/${routes.services}`}>Xem tất cả dịch vụ ›</a>
-            </p>
-          ) : null}
         </section>
-      ) : null}
+      )}
 
-      {products && products.docs.length > 0 ? (
-        <section className="container">
-          <h2>{content.productsTitle}</h2>
-          <Cards docs={products.docs} base={routes.products!} showPrice />
-          {products.totalDocs > products.docs.length ? (
-            <p>
-              <a href={`/${routes.products}`}>Xem tất cả sản phẩm ›</a>
-            </p>
-          ) : null}
-        </section>
-      ) : null}
+      <Cta
+        block={content.cta}
+        primary={link(content.cta.primaryLink)}
+        secondary={link(content.cta.secondaryLink)}
+      />
 
-      {news && news.docs.length > 0 ? (
-        <section className="container">
-          <h2>{content.newsTitle}</h2>
-          <Cards docs={news.docs} base={routes.news!} showDate />
-          <p>
-            <a href={`/${routes.news}`}>Xem tất cả bài viết ›</a>
-          </p>
-        </section>
-      ) : null}
-
-      {routes.contact ? (
-        <section className="band" id="lien-he">
-          <div className="container split">
+      {routes.contact && (
+        <section className="section" id="lien-he">
+          <div className="container split contact-panel">
             <div>
-              <h2>{content.ctaTitle}</h2>
-              <p>{content.ctaBody}</p>
-              {hotline ? (
-                <p>
-                  <a className="button" href={telHref(hotline)}>
-                    {hotline}
-                  </a>
-                </p>
-              ) : null}
+              {content.contactSection.title && (
+                <h2>{content.contactSection.title}</h2>
+              )}
+              {content.contactSection.description && (
+                <p>{content.contactSection.description}</p>
+              )}
+              {hotline && (
+                <a className="button ghost" href={telHref(hotline)}>
+                  <Icon name="phone" size={18} /> Gọi {hotline}
+                </a>
+              )}
             </div>
-            <ContactForm labels={contact} />
+            <DynamicForm
+              form={form}
+              kind="contact"
+              {...(contact.successTitle
+                ? { success: contact.successTitle }
+                : {})}
+              {...(contact.errorMsg ? { failure: contact.errorMsg } : {})}
+            />
           </div>
         </section>
-      ) : null}
+      )}
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Doc } from "@/lib/vibevn/payload-client";
 import { imageUrl, oldPriceText, priceText } from "@/lib/data";
 
@@ -12,11 +13,13 @@ export function Cards({
   base,
   showDate = false,
   showPrice = false,
+  heading: Heading = "h3",
 }: {
   docs: Doc[];
   base: string;
   showDate?: boolean;
   showPrice?: boolean;
+  heading?: "h2" | "h3";
 }) {
   return (
     <div className="cards">
@@ -37,7 +40,7 @@ export function Cards({
               {showDate && dateText(doc.publishedDate ?? doc.createdAt) ? (
                 <small>{dateText(doc.publishedDate ?? doc.createdAt)}</small>
               ) : null}
-              <h3>{doc.title}</h3>
+              <Heading>{doc.title}</Heading>
               {showPrice ? (
                 <p className="price">
                   <strong>{priceText(doc)}</strong>
@@ -47,6 +50,9 @@ export function Cards({
               {doc.excerpt || doc.shortDescription ? (
                 <p>{doc.excerpt || doc.shortDescription}</p>
               ) : null}
+              <span className="card-link" aria-hidden="true">
+                Xem chi tiết <Icon name="arrow" />
+              </span>
             </div>
           </a>
         );

@@ -1,38 +1,245 @@
 {
-  "noticeText": null,
-  "heroTitle": "Giải pháp tận tâm cho doanh nghiệp của bạn",
-  "heroSubtitle": "Đội ngũ giàu kinh nghiệm, quy trình rõ ràng, báo giá minh bạch.",
-  "heroCtaLabel": "Nhận tư vấn miễn phí",
-  "heroImage": "/images/hero.jpg",
-  "aboutTitle": "Về chúng tôi",
-  "aboutBody": "Chúng tôi đồng hành cùng khách hàng từ khâu tư vấn đến khi hoàn thiện.\n\nMỗi dự án đều có người phụ trách riêng, báo tiến độ thường xuyên và bảo hành rõ ràng.",
-  "aboutImage": "/images/about.jpg",
-  "yearsExperience": 10,
-  "showStats": true,
-  "stats": [
-    { "value": "500+", "label": "Khách hàng" },
-    { "value": "98%", "label": "Hài lòng" },
-    { "value": "24/7", "label": "Hỗ trợ" }
-  ],
-  "uspTitle": "Vì sao chọn chúng tôi",
-  "usp": [
-    {
-      "title": "Nhanh chóng",
-      "description": "Phản hồi trong ngày, triển khai đúng hẹn."
-    },
-    {
-      "title": "Minh bạch",
-      "description": "Báo giá chi tiết, không phát sinh chi phí ẩn."
-    },
-    {
-      "title": "Tận tâm",
-      "description": "Bảo hành dài hạn, hỗ trợ cả sau khi bàn giao."
-    }
-  ],
-  "servicesTitle": "Dịch vụ của chúng tôi",
-  "servicesIntro": "Những gì chúng tôi làm tốt nhất.",
-  "productsTitle": "Sản phẩm nổi bật",
-  "newsTitle": "Tin tức và kinh nghiệm",
-  "ctaTitle": "Sẵn sàng bắt đầu?",
-  "ctaBody": "Để lại thông tin, chúng tôi gọi lại trong vòng 30 phút."
+  "announcementText": null,
+  "hero": {
+    "slides": [
+      {
+        "badge": "Giải pháp cho doanh nghiệp",
+        "headline": "Dịch vụ",
+        "highlight": "chuyên nghiệp",
+        "headline2": "cho mục tiêu của bạn",
+        "description": "Từ trao đổi ban đầu đến bàn giao, chúng tôi cùng bạn xác định việc cần làm, thống nhất chi phí và theo dõi từng mốc triển khai.",
+        "image": "/images/hero.jpg",
+        "specs": [
+          { "text": "Tư vấn miễn phí ban đầu" },
+          { "text": "Báo giá rõ ràng" },
+          { "text": "Hỗ trợ sau bàn giao" }
+        ],
+        "ctaText": "Nhận tư vấn",
+        "link": "/lien-he",
+        "ctaText2": "Xem dịch vụ",
+        "link2": "/dich-vu"
+      },
+      {
+        "badge": "Về chúng tôi",
+        "headline": "Đồng hành",
+        "highlight": "từ kế hoạch",
+        "headline2": "đến bàn giao",
+        "description": "Mỗi công việc có đầu mối phụ trách để bạn dễ theo dõi tiến độ và trao đổi khi cần điều chỉnh.",
+        "image": "/images/about.jpg",
+        "specs": [
+          { "text": "Một đầu mối phụ trách" },
+          { "text": "Cập nhật tiến độ định kỳ" },
+          { "text": "Cam kết đúng phạm vi" }
+        ],
+        "ctaText": "Tìm hiểu thêm",
+        "link": "/gioi-thieu",
+        "ctaText2": "Liên hệ",
+        "link2": "/lien-he"
+      },
+      {
+        "badge": "Quy trình rõ ràng",
+        "headline": "Bốn bước",
+        "highlight": "minh bạch",
+        "headline2": "cho mọi dự án",
+        "description": "Tiếp nhận, đề xuất, triển khai và bàn giao: bạn luôn biết công việc đang ở đâu và bước tiếp theo là gì.",
+        "image": "/images/hero.jpg",
+        "specs": [
+          { "text": "Tiếp nhận và tìm hiểu nhu cầu" },
+          { "text": "Đề xuất phương án và báo giá" },
+          { "text": "Triển khai và bàn giao" }
+        ],
+        "ctaText": "Yêu cầu báo giá",
+        "link": "/bao-gia",
+        "ctaText2": "Gọi tư vấn",
+        "link2": "/lien-he"
+      }
+    ]
+  },
+  "stats": {
+    "show": true,
+    "items": [
+      { "icon": "people", "value": "01", "label": "Đầu mối trao đổi" },
+      { "icon": "layers", "value": "04", "label": "Bước triển khai" },
+      { "icon": "clock", "value": "24h", "label": "Phản hồi yêu cầu" },
+      { "icon": "shield", "value": "100%", "label": "Thống nhất trước khi làm" }
+    ]
+  },
+  "about": {
+    "tagline": "Về chúng tôi",
+    "title": "Đồng hành từ kế hoạch đến bàn giao",
+    "description": "Chúng tôi làm việc với doanh nghiệp và cá nhân để xác định nhu cầu, thống nhất phạm vi và chọn cách triển khai phù hợp.\n\nMỗi công việc có đầu mối phụ trách để bạn dễ theo dõi tiến độ và trao đổi khi cần điều chỉnh.",
+    "image": "/images/about.jpg",
+    "badgeText": "Tận tâm với từng khách hàng"
+  },
+  "features": {
+    "tagline": "Giá trị cốt lõi",
+    "title": "Cách chúng tôi làm việc cùng bạn",
+    "description": "Rõ ràng từ đầu, minh bạch trong quá trình và có trách nhiệm đến khi bàn giao.",
+    "items": [
+      {
+        "icon": "target",
+        "title": "Phạm vi rõ ràng",
+        "desc": "Thống nhất đầu việc, thời gian và chi phí trước khi bắt đầu."
+      },
+      {
+        "icon": "chart",
+        "title": "Tiến độ dễ theo dõi",
+        "desc": "Cập nhật các mốc chính để bạn có thể phản hồi kịp thời."
+      },
+      {
+        "icon": "check",
+        "title": "Bàn giao có hướng dẫn",
+        "desc": "Đối chiếu kết quả và hướng dẫn cách sử dụng hoặc bước tiếp theo."
+      },
+      {
+        "icon": "headset",
+        "title": "Hỗ trợ sau bàn giao",
+        "desc": "Giải đáp thắc mắc và hỗ trợ điều chỉnh khi bạn cần."
+      }
+    ]
+  },
+  "serviceList": {
+    "tagline": "Dịch vụ",
+    "title": "Chúng tôi có thể giúp gì cho bạn",
+    "description": "Khám phá các dịch vụ và chọn hạng mục bạn cần hỗ trợ.",
+    "limit": 6
+  },
+  "personSpotlight": {
+    "show": false,
+    "tagline": "Người đồng hành",
+    "title": "Trực tiếp tư vấn cho bạn",
+    "avatarImage": "/images/about.jpg",
+    "name": "Tên người phụ trách",
+    "role": "Chuyên viên tư vấn",
+    "roleSub": "Tên công ty",
+    "quote": "Tôi luôn lắng nghe để hiểu đúng điều bạn cần trước khi đề xuất bất kỳ phương án nào.",
+    "badges": [
+      { "icon": "award", "title": "Nhiều năm kinh nghiệm" },
+      { "icon": "star", "title": "Khách hàng tin tưởng" },
+      { "icon": "shield", "title": "Cam kết minh bạch" }
+    ],
+    "commitmentsTitle": "Cam kết của tôi",
+    "commitments": [
+      { "title": "Phản hồi nhanh", "desc": "Trả lời trong ngày làm việc." },
+      {
+        "title": "Tư vấn đúng nhu cầu",
+        "desc": "Không bán thêm thứ bạn không cần."
+      },
+      { "title": "Theo sát đến cùng", "desc": "Đồng hành cả sau khi bàn giao." }
+    ],
+    "buttonText": "Liên hệ với tôi",
+    "buttonLink": "/lien-he"
+  },
+  "productList": {
+    "tagline": "Sản phẩm",
+    "title": "Sản phẩm nổi bật",
+    "description": "Một số sản phẩm được khách hàng quan tâm.",
+    "limit": 8,
+    "filterType": "latest"
+  },
+  "process": {
+    "tagline": "Quy trình",
+    "title": "Quy trình làm việc",
+    "items": [
+      {
+        "title": "Tiếp nhận",
+        "desc": "Tìm hiểu mục tiêu, hiện trạng và yêu cầu của bạn."
+      },
+      {
+        "title": "Đề xuất",
+        "desc": "Thống nhất phương án, phạm vi và báo giá."
+      },
+      {
+        "title": "Triển khai",
+        "desc": "Thực hiện theo kế hoạch và cập nhật tiến độ."
+      },
+      {
+        "title": "Bàn giao",
+        "desc": "Kiểm tra kết quả và hướng dẫn sử dụng nếu cần."
+      }
+    ]
+  },
+  "audience": {
+    "tagline": "Khách hàng",
+    "title": "Chúng tôi có thể hỗ trợ ai?",
+    "items": [
+      { "label": "Doanh nghiệp nhỏ và vừa" },
+      { "label": "Đội ngũ chuyên môn" },
+      { "label": "Hộ kinh doanh" },
+      { "label": "Khách hàng cá nhân" }
+    ]
+  },
+  "testimonials": {
+    "show": false,
+    "tagline": "Khách hàng nói gì",
+    "title": "Ý kiến khách hàng",
+    "items": [
+      {
+        "rating": 5,
+        "content": "Nhập nhận xét thật của khách hàng tại đây.",
+        "authorName": "Tên khách hàng",
+        "authorRole": "Chức vụ, công ty",
+        "avatar": null
+      },
+      {
+        "rating": 5,
+        "content": "Nhập nhận xét thật của khách hàng tại đây.",
+        "authorName": "Tên khách hàng",
+        "authorRole": "Chức vụ, công ty",
+        "avatar": null
+      },
+      {
+        "rating": 5,
+        "content": "Nhập nhận xét thật của khách hàng tại đây.",
+        "authorName": "Tên khách hàng",
+        "authorRole": "Chức vụ, công ty",
+        "avatar": null
+      }
+    ]
+  },
+  "faq": {
+    "tagline": "Hỏi đáp",
+    "title": "Câu hỏi thường gặp",
+    "items": [
+      {
+        "question": "Tôi cần chuẩn bị gì khi liên hệ?",
+        "answer": "Bạn có thể gửi mô tả ngắn về nhu cầu, thời hạn dự kiến và tài liệu liên quan nếu có."
+      },
+      {
+        "question": "Chi phí được xác định như thế nào?",
+        "answer": "Báo giá dựa trên phạm vi, yêu cầu và thời gian thực hiện. Hai bên thống nhất chi phí trước khi bắt đầu."
+      },
+      {
+        "question": "Có thể trao đổi trực tuyến không?",
+        "answer": "Bạn có thể liên hệ để thống nhất hình thức và thời gian trao đổi phù hợp."
+      },
+      {
+        "question": "Nếu nhu cầu thay đổi trong khi thực hiện thì sao?",
+        "answer": "Hai bên sẽ xem lại phạm vi, tiến độ và chi phí trước khi thực hiện thay đổi."
+      }
+    ]
+  },
+  "newsList": {
+    "tagline": "Tin tức",
+    "title": "Tin tức và góc nhìn",
+    "description": "Cập nhật kinh nghiệm và thông tin hữu ích.",
+    "limit": 3,
+    "filterType": "latest"
+  },
+  "cta": {
+    "tagline": "Bắt đầu ngay",
+    "headline": "Hãy bắt đầu từ",
+    "highlight": "công việc bạn cần",
+    "headline2": "hỗ trợ",
+    "description": "Gửi thông tin để chúng tôi hiểu yêu cầu và cùng bạn xác định bước tiếp theo.",
+    "primaryLabel": "Yêu cầu báo giá",
+    "primaryLink": "/bao-gia",
+    "secondaryLabel": "Liên hệ tư vấn",
+    "secondaryLink": "/lien-he"
+  },
+  "contactSection": {
+    "title": "Gửi lời nhắn cho chúng tôi",
+    "description": "Để lại thông tin, chúng tôi sẽ liên hệ lại trong thời gian sớm nhất."
+  },
+  "searchKeywords": ["dịch vụ", "báo giá", "tư vấn"]
 }

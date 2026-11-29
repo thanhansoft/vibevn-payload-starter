@@ -1,3 +1,5 @@
+import { Icon } from "@/components/icon";
+
 // One breadcrumb trail for every sub page (same look everywhere), with the
 // matching schema.org BreadcrumbList for search engines.
 export interface Crumb {
@@ -25,10 +27,11 @@ export function Breadcrumbs({
     })),
   };
   return (
-    <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <ol>
+    <nav className="breadcrumbs" aria-label="Đường dẫn trang">
+      <ol role="list">
         {trail.map((crumb, index) => (
           <li key={`${index}-${crumb.label}`}>
+            {index > 0 && <Icon name="chevron" />}
             {crumb.href && index < trail.length - 1 ? (
               <a href={crumb.href}>{crumb.label}</a>
             ) : (

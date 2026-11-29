@@ -1,8 +1,8 @@
-# VibeVN Payload starter
+# VibeVN Payload starter (v2)
 
-Mẫu web AI ở **chế độ Payload**. App này deploy **một lần** và phục vụ mọi khách dùng mẫu. Nội dung của từng khách nằm trên Payload (Infocom). Khách sửa trong trang quản trị `https://<tên>.infocom.vn/admin`, và web đổi sau vài giây, chậm nhất 60 giây.
+Mẫu khởi đầu cho web AI VibeVN ở **chế độ Payload**, giao diện Blue Tech cho doanh nghiệp và công ty dịch vụ. Có sẵn: hero slider, các khối trang chủ theo field block Payload, menu nhiều cấp, tìm kiếm, giỏ báo giá, form liên hệ/báo giá cấu hình trong admin Payload, nút Zalo/gọi nổi, breadcrumb. App này deploy **một lần** và phục vụ mọi khách dùng mẫu. Nội dung của từng khách nằm trên Payload (Infocom). Khách sửa trong trang quản trị `https://<tên>.infocom.vn/admin`, và web đổi sau vài giây, chậm nhất 60 giây.
 
-Chuẩn đầy đủ cho freelancer: `docs/partners/vibevn-content.md`, mục 5.
+Chuẩn đầy đủ cho freelancer: `docs/partners/vibevn-content.md` (mục 5) và `docs/partners/payload-template-prompt.md`.
 
 ## Cách chạy một request
 
@@ -39,3 +39,8 @@ npm ci
 npm test
 npm run build
 ```
+
+## Ảnh minh họa
+
+- Hero: [fauxels trên Pexels](https://www.pexels.com/photo/photo-of-three-people-smiling-while-having-a-meeting-3184338/).
+- Giới thiệu: [Matheus Bertelli trên Pexels](https://www.pexels.com/photo/diverse-team-meeting-in-modern-office-space-29267520/).

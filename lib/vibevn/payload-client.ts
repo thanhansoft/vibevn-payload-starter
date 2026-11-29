@@ -86,6 +86,10 @@ export interface Shell {
     noRecord?: string;
   };
   moduleConfigs: Record<string, { label?: string; slug?: string } | null>;
+  // Keywords visitors searched for most (Payload's search trends).
+  popularKeywords?: string[];
+  // Payload's floating contact button settings.
+  contactFAB?: { enabled?: boolean } | null;
 }
 
 export interface CustomData<T> {
@@ -115,8 +119,18 @@ export interface Doc {
   category?: Array<Doc | string> | null;
   // Products (simple products from provision): prices in VND, empty = "Liên hệ".
   shortDescription?: string | null;
-  pricing?: { price?: number | null; originalPrice?: number | null } | null;
+  pricing?: {
+    price?: number | null;
+    originalPrice?: number | null;
+    // instock | outstock | preorder
+    status?: string | null;
+    badge?: string | null;
+  } | null;
   displayPrice?: string | null;
+  gallery?: Array<{ image?: MediaRef | null }> | null;
+  features?: Array<{ text?: string | null }> | null;
+  isFeatured?: boolean | null;
+  isBestSeller?: boolean | null;
 }
 
 export interface FindResult<T = Doc> {
@@ -273,7 +287,53 @@ export function createPayloadClient(options: ClientOptions) {
         page: query.page,
         locale: query.locale ?? "vi",
       }),
+
+    // A module's own page (contact, quote…): its blocks hold the form the
+    // customer configures in the admin (formFields).
+    getModulePage: (module: string, locale = "vi") =>
+      get<ModulePage>(`/api/public/tenant/${t}/${encodeURIComponent(module)}`, {
+        locale,
+      }),
+
+    // Site search across products, news, services and pages.
+    search: (q: string, locale = "vi") =>
+      get<SearchResult>(`/api/public/tenant/${t}/search`, {
+        q: q.slice(0, 100),
+        locale,
+      }),
   };
+}
+
+// A form the customer configures in Payload (contact, quote).
+export interface FormField {
+  name: string;
+  label?: string;
+  type?: "text" | "email" | "tel" | "number" | "textarea" | "date" | "select";
+  width?: "half" | "full";
+  required?: boolean;
+  placeholder?: string;
+  options?: Array<{ label?: string; value?: string } | string>;
+}
+
+export interface ModulePage {
+  layout?: Array<{
+    blockType: string;
+    title?: string;
+    formFields?: FormField[];
+    submitText?: string;
+    showMap?: boolean;
+    selectedProductsTitle?: string;
+    selectedProductsEmptyText?: string;
+    [key: string]: unknown;
+  }>;
+}
+
+export interface SearchResult {
+  products?: Doc[];
+  news?: Doc[];
+  services?: Doc[];
+  pages?: Doc[];
+  total?: number;
 }
 
 export type PayloadClient = ReturnType<typeof createPayloadClient>;

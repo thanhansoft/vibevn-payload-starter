@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, type ReactNode } from "react";
 
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ContactForm } from "@/components/contact-form";
+import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
+import { CategoryLinks, DetailSidebar } from "@/components/module-navigation";
+import {
+  collections,
+  moduleCategories,
+  moduleItems,
+} from "@/lib/module-navigation";
+import { Features } from "@/components/blocks";
+import { Icon } from "@/components/icon";
+import { ContactPage } from "@/components/contact-page";
+import { AddToQuote } from "@/components/quote-cart";
 import { Cards, Pager, dateText } from "@/components/sections";
 import {
   hasText,
   imageUrl,
+  loadForm,
   loadSite,
   oldPriceText,
   priceText,
-  telHref,
   type SiteData,
 } from "@/lib/data";
 import { RichText, plainText } from "@/lib/vibevn/lexical";
@@ -26,28 +35,10 @@ export function generateStaticParams() {
 type Params = { params: Promise<{ site: string; slug: string[] }> };
 
 const perPage = 9;
-const collections: Record<
-  string,
-  { collection: string; categories?: string; sort: string; label: string }
-> = {
-  services: { collection: "services", sort: "sort", label: "Dịch vụ" },
-  products: {
-    collection: "products",
-    categories: "product-categories",
-    sort: "-createdAt",
-    label: "Sản phẩm",
-  },
-  news: {
-    collection: "news-posts",
-    categories: "news-categories",
-    sort: "-publishedDate",
-    label: "Tin tức",
-  },
-};
-
 type View =
   | { kind: "about"; page: { pageContent?: unknown } | null }
   | { kind: "contact" }
+  | { kind: "quote" }
   | {
       kind: "page";
       title: string;
@@ -87,12 +78,10 @@ const view = cache(
         .catch(() => null);
       return { data, view: { kind: "about", page } };
     }
-    // A quote request is a message like any other here.
-    if (
-      parts.length === 1 &&
-      (first === routes.contact || first === routes.quote)
-    )
+    if (parts.length === 1 && first === routes.contact)
       return { data, view: { kind: "contact" } };
+    if (parts.length === 1 && first === routes.quote)
+      return { data, view: { kind: "quote" } };
 
     const module = Object.keys(collections).find(
       (name) => routes[name] === first,
@@ -192,14 +181,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     case "about":
       return {
         ...base,
-        title: data.content.aboutTitle,
-        description: data.content.aboutBody.slice(0, 160),
+        title: data.content.about.title || "Giới thiệu",
+        description: data.content.about.description.slice(0, 160),
       };
     case "contact":
       return {
         ...base,
         title: data.contact.title || "Liên hệ",
-        description: data.content.ctaBody,
+        description: data.content.contactSection.description,
+      };
+    case "quote":
+      return {
+        ...base,
+        title: data.shell.moduleConfigs?.quote?.label || "Yêu cầu báo giá",
+        description: data.content.contactSection.description,
       };
     case "page":
       return {
@@ -237,162 +232,278 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 }
 
+function PageFrame({
+  title,
+  trail,
+  siteUrl,
+  children,
+}: {
+  title: string;
+  trail: Crumb[];
+  siteUrl: string;
+  children: ReactNode;
+}) {
+  return (
+    <main id="main-content">
+      <header className="page-masthead">
+        <div className="container">
+          <Breadcrumbs items={[...trail, { label: title }]} siteUrl={siteUrl} />
+          <h1>{title}</h1>
+        </div>
+      </header>
+      {children}
+    </main>
+  );
+}
+
 export default async function SubPage({ params }: Params) {
   const { site: host, slug } = await params;
   const found = await view(host, slug.join("/"));
   if (!found) notFound();
   const { data, view: v } = found;
   const { content, contact } = data;
-  const hotline = contact.hotline || contact.phone;
+
   const siteUrl = data.site.siteUrl;
 
-  if (v.kind === "about")
+  if (v.kind === "about") {
+    const about = content.about;
     return (
-      <main className="container page">
-        <Breadcrumbs
-          siteUrl={siteUrl}
-          items={[{ label: content.aboutTitle }]}
-        />
-        <h1>{content.aboutTitle}</h1>
-        <div className="split">
-          <img src={content.aboutImage} alt={content.aboutTitle} />
-          <div>
-            {content.aboutBody
-              .split(/\n{2,}/)
-              .filter(Boolean)
-              .map((text) => (
-                <p key={text}>{text}</p>
-              ))}
-          </div>
-        </div>
-        {hasText(v.page?.pageContent) ? (
-          <RichText value={v.page!.pageContent as never} />
-        ) : null}
-        <h2>{content.uspTitle}</h2>
-        <div className="usp">
-          {content.usp.map((item) => (
-            <div key={item.title}>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
+      <PageFrame
+        title={about.title || "Giới thiệu"}
+        trail={[]}
+        siteUrl={siteUrl}
+      >
+        <div className="container page">
+          {(about.image || about.description) && (
+            <div className="split about-panel">
+              {about.image && (
+                <div className="about-media">
+                  <img
+                    src={about.image}
+                    alt=""
+                    width="1000"
+                    height="667"
+                    loading="lazy"
+                  />
+                  {about.badgeText && (
+                    <p className="about-badge">{about.badgeText}</p>
+                  )}
+                </div>
+              )}
+              {about.description && (
+                <div className="lead">
+                  {about.description
+                    .split(/\n{2,}/)
+                    .filter(Boolean)
+                    .map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                </div>
+              )}
             </div>
-          ))}
+          )}
+          {hasText(v.page?.pageContent) && (
+            <div className="article">
+              <RichText value={v.page!.pageContent as never} />
+            </div>
+          )}
         </div>
-      </main>
+        <Features block={content.features} />
+      </PageFrame>
     );
+  }
 
-  if (v.kind === "contact")
+  if (v.kind === "contact" || v.kind === "quote") {
+    const form = await loadForm(data, v.kind);
+    const title =
+      v.kind === "quote"
+        ? data.shell.moduleConfigs?.quote?.label || "Yêu cầu báo giá"
+        : contact.title || "Liên hệ";
     return (
-      <main className="container page">
-        <Breadcrumbs
-          siteUrl={siteUrl}
-          items={[{ label: contact.title || "Liên hệ" }]}
+      <PageFrame title={title} trail={[]} siteUrl={siteUrl}>
+        <ContactPage
+          contact={contact}
+          description={content.contactSection.description}
+          form={form}
+          kind={v.kind}
+          {...(data.routes.products
+            ? { productsBase: data.routes.products }
+            : {})}
         />
-        <div className="split">
-          <div>
-            <h1>{contact.title || "Liên hệ"}</h1>
-            <p>{content.ctaBody}</p>
-            {contact.address ? <p>{contact.address}</p> : null}
-            {hotline ? (
-              <p>
-                <a className="button" href={telHref(hotline)}>
-                  {hotline}
-                </a>
-              </p>
-            ) : null}
-            {contact.email ? (
-              <p>
-                <a href={`mailto:${contact.email}`}>{contact.email}</a>
-              </p>
-            ) : null}
-            {contact.workingHours ? <p>{contact.workingHours}</p> : null}
-          </div>
-          <ContactForm labels={contact} />
-        </div>
-      </main>
+      </PageFrame>
     );
+  }
 
   if (v.kind === "page")
     return (
-      <main className="container page narrow">
-        <Breadcrumbs siteUrl={siteUrl} items={[{ label: v.title }]} />
-        <h1>{v.title}</h1>
-        <RichText value={v.doc.pageContent as never} />
-      </main>
+      <PageFrame title={v.title} trail={[]} siteUrl={siteUrl}>
+        <div className="container page narrow article">
+          <RichText value={v.doc.pageContent as never} />
+        </div>
+      </PageFrame>
     );
 
-  if (v.kind === "index")
+  const moduleCrumb = { label: v.label, href: `/${v.base}` };
+  if (v.kind === "index") {
+    const categories = await moduleCategories(data, v.module);
+    const base = v.category ? `${v.base}/${v.category.slug}` : v.base;
+    const trail: Crumb[] = [];
+    if (v.category || v.page > 1) trail.push(moduleCrumb);
+    if (v.category && v.page > 1)
+      trail.push({ label: v.category.title, href: `/${base}` });
+    const title = v.category?.title || v.label;
+
     return (
-      <main className="container page">
-        <Breadcrumbs
-          siteUrl={siteUrl}
-          items={
-            v.category
-              ? [
-                  { label: v.label, href: `/${v.base}` },
-                  { label: v.category.title },
-                ]
-              : [{ label: v.label }]
-          }
-        />
-        <h1>{v.category ? v.category.title : v.label}</h1>
-        {v.list.docs.length ? (
-          <Cards
-            docs={v.list.docs}
-            base={v.base}
-            showDate={v.module === "news"}
-            showPrice={v.module === "products"}
-          />
-        ) : (
-          <p className="empty">
-            {data.shell.dictionary?.noRecord || "Chưa có bài viết."}
-          </p>
-        )}
-        <Pager
-          base={v.category ? `${v.base}/${v.category.slug}` : v.base}
-          page={v.page}
-          totalPages={v.list.totalPages}
-        />
-      </main>
-    );
-
-  const image = imageUrl(v.doc.image?.sizes?.card_3x2) ?? imageUrl(v.doc.image);
-  return (
-    <main className="container page narrow">
-      <Breadcrumbs
+      <PageFrame
+        title={v.page > 1 ? `${title} · Trang ${v.page}` : title}
+        trail={trail}
         siteUrl={siteUrl}
-        items={[{ label: v.label, href: `/${v.base}` }, { label: v.doc.title }]}
-      />
-      <h1>{v.doc.title}</h1>
-      {v.module === "news" &&
-      dateText(v.doc.publishedDate ?? v.doc.createdAt) ? (
-        <p className="muted">
-          {dateText(v.doc.publishedDate ?? v.doc.createdAt)}
-        </p>
-      ) : null}
-      {image ? (
-        <img
-          className="cover"
-          src={image}
-          alt={v.doc.image?.alt || v.doc.title}
+      >
+        <div className="container page">
+          <CategoryLinks
+            base={v.base}
+            categories={categories}
+            activeSlug={v.category?.slug}
+          />
+          {v.list.docs.length ? (
+            <Cards
+              docs={v.list.docs}
+              base={v.base}
+              heading="h2"
+              showDate={v.module === "news"}
+              showPrice={v.module === "products"}
+            />
+          ) : (
+            <p className="empty">
+              {data.shell.dictionary?.noRecord || "Chưa có nội dung."}
+            </p>
+          )}
+          <Pager base={base} page={v.page} totalPages={v.list.totalPages} />
+        </div>
+      </PageFrame>
+    );
+  }
+
+  const [categories, items, news] = await Promise.all([
+    moduleCategories(data, v.module),
+    v.module === "news" ? [] : moduleItems(data, v.module),
+    moduleItems(data, "news"),
+  ]);
+  const sidebarItems = items.filter((item) => item.id !== v.doc.id).slice(0, 4);
+  const featured = news
+    .filter((item) => v.module !== "news" || item.id !== v.doc.id)
+    .slice(0, 4);
+  const image = imageUrl(v.doc.image?.sizes?.card_3x2) ?? imageUrl(v.doc.image);
+  const date =
+    v.module === "news" && dateText(v.doc.publishedDate ?? v.doc.createdAt);
+  const description = v.doc.excerpt || v.doc.shortDescription;
+  const product = v.module === "products";
+  const gallery = product
+    ? (v.doc.gallery ?? [])
+        .map((entry) => imageUrl(entry?.image))
+        .filter((url): url is string => !!url)
+        .slice(0, 8)
+    : [];
+  const specs = product
+    ? (v.doc.features ?? [])
+        .map((feature) => feature?.text?.trim())
+        .filter((text): text is string => !!text)
+    : [];
+  const status = product
+    ? (
+        {
+          instock: "Còn hàng",
+          outstock: "Hết hàng",
+          preorder: "Đặt trước",
+        } as Record<string, string>
+      )[v.doc.pricing?.status ?? ""]
+    : undefined;
+  const quoteHref = data.routes.quote ? `/${data.routes.quote}` : undefined;
+  return (
+    <PageFrame title={v.doc.title} trail={[moduleCrumb]} siteUrl={siteUrl}>
+      <div className="container page detail-layout">
+        <article className="article detail-article">
+          {date && <p className="muted">{date}</p>}
+          {description && <p className="lead">{description}</p>}
+          {product && (
+            <div className="product-buy">
+              <p className="price big">
+                <strong>{priceText(v.doc)}</strong>
+                {oldPriceText(v.doc) && <s>{oldPriceText(v.doc)}</s>}
+              </p>
+              {(status || v.doc.pricing?.badge) && (
+                <p className="product-tags">
+                  {status && <span className="tag">{status}</span>}
+                  {v.doc.pricing?.badge && (
+                    <span className="tag accent">{v.doc.pricing.badge}</span>
+                  )}
+                </p>
+              )}
+              {!!specs.length && (
+                <ul className="product-specs">
+                  {specs.map((text) => (
+                    <li key={text}>{text}</li>
+                  ))}
+                </ul>
+              )}
+              {quoteHref && (
+                <div className="actions">
+                  <AddToQuote
+                    item={{
+                      id: v.doc.id,
+                      title: v.doc.title,
+                      slug: v.doc.slug,
+                      ...((imageUrl(v.doc.image?.sizes?.thumbnail) ??
+                      imageUrl(v.doc.image))
+                        ? {
+                            image: (imageUrl(v.doc.image?.sizes?.thumbnail) ??
+                              imageUrl(v.doc.image))!,
+                          }
+                        : {}),
+                    }}
+                  />
+                  <a className="button ghost" href={quoteHref}>
+                    Yêu cầu báo giá
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+          {image && (
+            <img
+              className="cover"
+              src={image}
+              alt={v.doc.image?.alt || v.doc.title}
+              loading="lazy"
+            />
+          )}
+          {gallery.length > 1 && (
+            <ul className="gallery">
+              {gallery.map((url) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    <img src={url} alt="" loading="lazy" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <RichText value={v.doc.content} />
+          {!product && data.routes.contact && (
+            <a className="button" href={`/${data.routes.contact}`}>
+              Liên hệ tư vấn <Icon name="arrow" size={18} />
+            </a>
+          )}
+        </article>
+        <DetailSidebar
+          base={v.base}
+          label={v.label}
+          categories={categories}
+          items={sidebarItems}
+          featured={featured}
+          newsBase={data.routes.news}
         />
-      ) : null}
-      {v.module === "products" ? (
-        <p className="price big">
-          <strong>{priceText(v.doc)}</strong>
-          {oldPriceText(v.doc) ? <s>{oldPriceText(v.doc)}</s> : null}
-        </p>
-      ) : null}
-      {v.doc.excerpt || v.doc.shortDescription ? (
-        <p className="lead">{v.doc.excerpt || v.doc.shortDescription}</p>
-      ) : null}
-      <RichText value={v.doc.content} />
-      {data.routes.contact ? (
-        <p>
-          <a className="button" href={`/${data.routes.contact}`}>
-            {content.heroCtaLabel}
-          </a>
-        </p>
-      ) : null}
-    </main>
+      </div>
+    </PageFrame>
   );
 }

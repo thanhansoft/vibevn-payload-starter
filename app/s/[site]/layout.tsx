@@ -1,3 +1,9 @@
+import { FloatingContact } from "@/components/floating-contact";
+import { QuoteBadge } from "@/components/quote-cart";
+import { SearchDialog } from "@/components/search-dialog";
+import { SiteMenu } from "@/components/site-menu";
+import { headerMenu } from "@/lib/module-navigation";
+import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
@@ -14,8 +20,8 @@ export function generateStaticParams() {
 
 type Props = { children: ReactNode; params: Promise<{ site: string }> };
 
-const color = (value: string | undefined, fallback: string) =>
-  value && /^#[0-9a-f]{3,8}$/i.test(value) ? value : fallback;
+const color = (value: string | undefined) =>
+  value && /^#[0-9a-f]{3,8}$/i.test(value) ? value : undefined;
 
 export async function generateMetadata({
   params,
@@ -30,7 +36,9 @@ export async function generateMetadata({
       default: `${name}${shell.branding.slogan ? ` – ${shell.branding.slogan}` : ""}`,
       template: `%s | ${name}`,
     },
-    description: content.heroSubtitle,
+    description:
+      content.hero.slides[0]?.description ||
+      content.about.description.slice(0, 160),
     ...(shell.branding.logoUrl
       ? { icons: { icon: shell.branding.logoUrl } }
       : {}),
@@ -45,57 +53,103 @@ export async function generateMetadata({
 export default async function SiteLayout({ children, params }: Props) {
   const data = await loadSite((await params).site);
   if (!data) notFound();
-  const { shell, contact, content, nav, routes, policies } = data;
+  const { shell, contact, content, routes, policies } = data;
   const brand = shell.branding;
   const hotline = contact.hotline || contact.phone;
   const style = {
-    "--primary": color(shell.themeSettings?.primaryColor, "#0e7490"),
-    "--accent": color(shell.themeSettings?.secondaryColor, "#f59e0b"),
+    "--primary": color(shell.themeSettings?.primaryColor),
+    "--accent": color(shell.themeSettings?.secondaryColor),
   } as CSSProperties;
   const socials = (shell.footerData?.socialLinks ?? []).filter((link) =>
     link.url?.startsWith("https://"),
   );
 
+  const nav = await headerMenu(data);
+  // Popular searches on Payload first, then the template's suggestions.
+  const keywords = [...(shell.popularKeywords ?? []), ...content.searchKeywords]
+    .map((keyword) => keyword?.trim())
+    .filter(
+      (keyword, index, all): keyword is string =>
+        !!keyword && all.indexOf(keyword) === index,
+    )
+    .slice(0, 3);
+  const quoteHref = routes.quote ? `/${routes.quote}` : undefined;
   return (
     <div className="site" style={style}>
-      {content.noticeText ? (
-        <div className="notice">{content.noticeText}</div>
+      <a className="skip-link" href="#main-content">
+        Đến nội dung chính
+      </a>
+      {content.announcementText ? (
+        <div className="notice">{content.announcementText}</div>
       ) : null}
       <header className="header">
         <div className="container header-row">
           <a className="brand" href="/">
             {brand.logoUrl ? (
-              <img src={brand.logoUrl} alt={brand.fullName} className="logo" />
+              <img
+                src={brand.logoUrl}
+                alt=""
+                width="44"
+                height="44"
+                loading="lazy"
+                className="logo"
+              />
             ) : (
               <span className="logo-mark" aria-hidden="true">
-                {brand.fallbackInitials}
+                {brand.fallbackInitials ||
+                  (brand.shortName || brand.fullName || "V").slice(0, 1)}
               </span>
             )}
             <span className="brand-text">
-              <strong>{brand.shortName}</strong>
+              <strong>{brand.shortName || brand.fullName}</strong>
               {brand.slogan ? <small>{brand.slogan}</small> : null}
             </span>
           </a>
-          <nav className="nav" aria-label="Menu chính">
-            {nav.map((item) => (
-              <a
-                key={`${item.title}${item.url}`}
-                href={item.url}
-                {...(item.newTab ? { target: "_blank", rel: "noopener" } : {})}
-              >
-                {item.title}
+          <div className="desktop-nav">
+            <SiteMenu items={nav} />
+          </div>
+          <div className="header-tools">
+            <SearchDialog keywords={keywords} />
+            {quoteHref && <QuoteBadge href={quoteHref} />}
+            {quoteHref ? (
+              <a className="button small header-cta" href={quoteHref}>
+                Báo giá ngay
               </a>
-            ))}
-          </nav>
-          {hotline ? (
-            <a className="button small" href={telHref(hotline)}>
-              {hotline}
-            </a>
-          ) : null}
+            ) : (
+              hotline && (
+                <a className="button small header-cta" href={telHref(hotline)}>
+                  <Icon name="phone" size={18} />
+                  {hotline}
+                </a>
+              )
+            )}
+          </div>
+          {(nav.length > 0 || hotline) && (
+            <details className="mobile-nav">
+              <summary aria-label="Menu chính">
+                <Icon name="menu" />
+                <Icon name="close" />
+              </summary>
+              <div className="mobile-panel">
+                <SiteMenu items={nav} mobile />
+                {hotline && (
+                  <a className="button" href={telHref(hotline)}>
+                    <Icon name="phone" />
+                    {hotline}
+                  </a>
+                )}
+              </div>
+            </details>
+          )}
         </div>
       </header>
 
       {children}
+
+      <FloatingContact
+        contact={contact}
+        enabled={shell.contactFAB?.enabled !== false}
+      />
 
       <footer className="footer">
         <div className="container footer-grid">
@@ -104,41 +158,50 @@ export default async function SiteLayout({ children, params }: Props) {
             {brand.slogan ? <p>{brand.slogan}</p> : null}
             {contact.taxCode ? <p>MST: {contact.taxCode}</p> : null}
           </div>
-          <div>
-            {contact.address ? <p>{contact.address}</p> : null}
-            {hotline ? (
-              <p>
-                Hotline: <a href={telHref(hotline)}>{hotline}</a>
-              </p>
-            ) : null}
-            {contact.email ? (
-              <p>
-                Email: <a href={`mailto:${contact.email}`}>{contact.email}</a>
-              </p>
-            ) : null}
-            {contact.workingHours ? (
-              <p>Giờ làm việc: {contact.workingHours}</p>
-            ) : null}
-          </div>
-          <div>
-            {routes.contact ? (
-              <p>
-                <a href={`/${routes.contact}`}>Liên hệ với chúng tôi</a>
-              </p>
-            ) : null}
-            {policies.map((page) => (
-              <p key={page.slug}>
-                <a href={`/${page.slug}`}>{page.title}</a>
-              </p>
-            ))}
-            {socials.map((link) => (
-              <p key={link.url}>
-                <a href={link.url} target="_blank" rel="noopener noreferrer">
-                  {link.platform ?? link.url}
-                </a>
-              </p>
-            ))}
-          </div>
+          {(contact.address ||
+            hotline ||
+            contact.email ||
+            contact.workingHours) && (
+            <div>
+              <h2>Liên hệ</h2>
+              {contact.address ? <p>{contact.address}</p> : null}
+              {hotline ? (
+                <p>
+                  Hotline: <a href={telHref(hotline)}>{hotline}</a>
+                </p>
+              ) : null}
+              {contact.email ? (
+                <p>
+                  Email: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                </p>
+              ) : null}
+              {contact.workingHours ? (
+                <p>Giờ làm việc: {contact.workingHours}</p>
+              ) : null}
+            </div>
+          )}
+          {(routes.contact || policies.length > 0 || socials.length > 0) && (
+            <div>
+              <h2>Thông tin và chính sách</h2>
+              {routes.contact ? (
+                <p>
+                  <a href={`/${routes.contact}`}>Liên hệ với chúng tôi</a>
+                </p>
+              ) : null}
+              {policies.map((page) => (
+                <p key={page.slug}>
+                  <a href={`/${page.slug}`}>{page.title}</a>
+                </p>
+              ))}
+              {socials.map((link) => (
+                <p key={link.url}>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                    {link.platform ?? link.url}
+                  </a>
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       </footer>
     </div>
