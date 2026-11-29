@@ -1,0 +1,38 @@
+{
+  "noticeText": null,
+  "heroTitle": "Giải pháp tận tâm cho doanh nghiệp của bạn",
+  "heroSubtitle": "Đội ngũ giàu kinh nghiệm, quy trình rõ ràng, báo giá minh bạch.",
+  "heroCtaLabel": "Nhận tư vấn miễn phí",
+  "heroImage": "/images/hero.jpg",
+  "aboutTitle": "Về chúng tôi",
+  "aboutBody": "Chúng tôi đồng hành cùng khách hàng từ khâu tư vấn đến khi hoàn thiện.\n\nMỗi dự án đều có người phụ trách riêng, báo tiến độ thường xuyên và bảo hành rõ ràng.",
+  "aboutImage": "/images/about.jpg",
+  "yearsExperience": 10,
+  "showStats": true,
+  "stats": [
+    { "value": "500+", "label": "Khách hàng" },
+    { "value": "98%", "label": "Hài lòng" },
+    { "value": "24/7", "label": "Hỗ trợ" }
+  ],
+  "uspTitle": "Vì sao chọn chúng tôi",
+  "usp": [
+    {
+      "title": "Nhanh chóng",
+      "description": "Phản hồi trong ngày, triển khai đúng hẹn."
+    },
+    {
+      "title": "Minh bạch",
+      "description": "Báo giá chi tiết, không phát sinh chi phí ẩn."
+    },
+    {
+      "title": "Tận tâm",
+      "description": "Bảo hành dài hạn, hỗ trợ cả sau khi bàn giao."
+    }
+  ],
+  "servicesTitle": "Dịch vụ của chúng tôi",
+  "servicesIntro": "Những gì chúng tôi làm tốt nhất.",
+  "productsTitle": "Sản phẩm nổi bật",
+  "newsTitle": "Tin tức và kinh nghiệm",
+  "ctaTitle": "Sẵn sàng bắt đầu?",
+  "ctaBody": "Để lại thông tin, chúng tôi gọi lại trong vòng 30 phút."
+}
