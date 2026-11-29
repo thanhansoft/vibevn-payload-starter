@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ContactForm } from "@/components/contact-form";
 import { Cards, Pager, dateText } from "@/components/sections";
 import {
@@ -243,10 +244,15 @@ export default async function SubPage({ params }: Params) {
   const { data, view: v } = found;
   const { content, contact } = data;
   const hotline = contact.hotline || contact.phone;
+  const siteUrl = data.site.siteUrl;
 
   if (v.kind === "about")
     return (
       <main className="container page">
+        <Breadcrumbs
+          siteUrl={siteUrl}
+          items={[{ label: content.aboutTitle }]}
+        />
         <h1>{content.aboutTitle}</h1>
         <div className="split">
           <img src={content.aboutImage} alt={content.aboutTitle} />
@@ -276,32 +282,39 @@ export default async function SubPage({ params }: Params) {
 
   if (v.kind === "contact")
     return (
-      <main className="container page split">
-        <div>
-          <h1>{contact.title || "Liên hệ"}</h1>
-          <p>{content.ctaBody}</p>
-          {contact.address ? <p>{contact.address}</p> : null}
-          {hotline ? (
-            <p>
-              <a className="button" href={telHref(hotline)}>
-                {hotline}
-              </a>
-            </p>
-          ) : null}
-          {contact.email ? (
-            <p>
-              <a href={`mailto:${contact.email}`}>{contact.email}</a>
-            </p>
-          ) : null}
-          {contact.workingHours ? <p>{contact.workingHours}</p> : null}
+      <main className="container page">
+        <Breadcrumbs
+          siteUrl={siteUrl}
+          items={[{ label: contact.title || "Liên hệ" }]}
+        />
+        <div className="split">
+          <div>
+            <h1>{contact.title || "Liên hệ"}</h1>
+            <p>{content.ctaBody}</p>
+            {contact.address ? <p>{contact.address}</p> : null}
+            {hotline ? (
+              <p>
+                <a className="button" href={telHref(hotline)}>
+                  {hotline}
+                </a>
+              </p>
+            ) : null}
+            {contact.email ? (
+              <p>
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              </p>
+            ) : null}
+            {contact.workingHours ? <p>{contact.workingHours}</p> : null}
+          </div>
+          <ContactForm labels={contact} />
         </div>
-        <ContactForm labels={contact} />
       </main>
     );
 
   if (v.kind === "page")
     return (
       <main className="container page narrow">
+        <Breadcrumbs siteUrl={siteUrl} items={[{ label: v.title }]} />
         <h1>{v.title}</h1>
         <RichText value={v.doc.pageContent as never} />
       </main>
@@ -310,6 +323,17 @@ export default async function SubPage({ params }: Params) {
   if (v.kind === "index")
     return (
       <main className="container page">
+        <Breadcrumbs
+          siteUrl={siteUrl}
+          items={
+            v.category
+              ? [
+                  { label: v.label, href: `/${v.base}` },
+                  { label: v.category.title },
+                ]
+              : [{ label: v.label }]
+          }
+        />
         <h1>{v.category ? v.category.title : v.label}</h1>
         {v.list.docs.length ? (
           <Cards
@@ -334,9 +358,10 @@ export default async function SubPage({ params }: Params) {
   const image = imageUrl(v.doc.image?.sizes?.card_3x2) ?? imageUrl(v.doc.image);
   return (
     <main className="container page narrow">
-      <p className="crumbs">
-        <a href="/">Trang chủ</a> › <a href={`/${v.base}`}>{v.label}</a>
-      </p>
+      <Breadcrumbs
+        siteUrl={siteUrl}
+        items={[{ label: v.label, href: `/${v.base}` }, { label: v.doc.title }]}
+      />
       <h1>{v.doc.title}</h1>
       {v.module === "news" &&
       dateText(v.doc.publishedDate ?? v.doc.createdAt) ? (
