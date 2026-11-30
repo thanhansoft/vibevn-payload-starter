@@ -252,7 +252,7 @@ function PageFrame({
       <header className="page-masthead">
         <div className="container">
           <Breadcrumbs items={[...trail, { label: title }]} siteUrl={siteUrl} />
-          <h1>{title}</h1>
+          <h1 data-long-title={title.length > 45 || undefined}>{title}</h1>
         </div>
       </header>
       {children}
@@ -457,10 +457,14 @@ export default async function SubPage({ params }: Params) {
           )}
           {gallery.length > 1 && (
             <ul className="gallery">
-              {gallery.map((url) => (
+              {gallery.map((url, index) => (
                 <li key={url}>
                   <a href={url} target="_blank" rel="noopener noreferrer">
-                    <img src={url} alt="" loading="lazy" />
+                    <img
+                      src={url}
+                      alt={`${v.doc.title} – Ảnh ${index + 1}`}
+                      loading="lazy"
+                    />
                   </a>
                 </li>
               ))}

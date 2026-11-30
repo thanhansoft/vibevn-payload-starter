@@ -25,7 +25,6 @@ describe("blocksFromContent", () => {
       "productList",
       "features",
       "timeline",
-      "featuresList",
       "faq",
       "newsList",
       "cta",

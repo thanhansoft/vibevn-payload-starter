@@ -24,7 +24,7 @@ export interface Slide {
   badge: string;
   headline: string;
   highlight: string;
-  headline2: string;
+  headline2: string | null;
   description: string;
   image: string;
   specs: Array<{ text: string }>;
@@ -54,7 +54,7 @@ export interface Content {
     title: string;
     description: string;
     image: string;
-    badgeText: string;
+    badgeText: string | null;
   };
   features: {
     tagline: string;
@@ -67,11 +67,11 @@ export interface Content {
     show: boolean;
     tagline: string;
     title: string;
-    avatarImage: string;
-    name: string;
+    avatarImage: string | null;
+    name: string | null;
     role: string;
-    roleSub: string;
-    quote: string;
+    roleSub: string | null;
+    quote: string | null;
     badges: Array<{ icon: string; title: string }>;
     commitmentsTitle: string;
     commitments: Array<{ title: string; desc: string }>;
@@ -107,7 +107,7 @@ export interface Content {
     tagline: string;
     headline: string;
     highlight: string;
-    headline2: string;
+    headline2: string | null;
     description: string;
     primaryLabel: string;
     primaryLink: string;

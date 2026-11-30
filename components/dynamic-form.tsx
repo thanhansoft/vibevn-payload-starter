@@ -57,6 +57,14 @@ const autocomplete: Record<string, string> = {
   company: "organization",
 };
 
+const contactPlaceholders = new Map([
+  ["name", "Nhập họ và tên"],
+  ["phone", "Ví dụ: 0901 234 567"],
+  ["email", "Ví dụ: ten@congty.vn"],
+  ["company", "Nhập tên doanh nghiệp"],
+  ["message", "Mô tả nhu cầu bạn cần hỗ trợ"],
+]);
+
 export function DynamicForm({
   form,
   kind,
@@ -124,8 +132,12 @@ export function DynamicForm({
             name: field.name,
             required: field.required,
             autoComplete: autocomplete[field.name],
-            ...(field.placeholder ? { placeholder: field.placeholder } : {}),
           };
+          const placeholder =
+            field.placeholder?.trim() ||
+            (kind === "contact"
+              ? contactPlaceholders.get(field.name) || "Nhập thông tin"
+              : undefined);
           return (
             <div
               className={field.width === "half" ? "field half" : "field"}
@@ -133,14 +145,23 @@ export function DynamicForm({
             >
               <label htmlFor={id}>
                 {field.label}
-                {field.required && <span aria-hidden="true"> *</span>}
+                {field.required && (
+                  <span className="required-mark" aria-hidden="true">
+                    &nbsp;*
+                  </span>
+                )}
               </label>
               {field.type === "textarea" ? (
-                <textarea {...common} rows={4} maxLength={3000} />
+                <textarea
+                  {...common}
+                  placeholder={placeholder}
+                  rows={4}
+                  maxLength={3000}
+                />
               ) : field.type === "select" ? (
                 <select {...common} defaultValue="">
                   <option value="" disabled>
-                    Chọn…
+                    {(kind === "contact" && field.placeholder?.trim()) || "Chọn…"}
                   </option>
                   {field.options.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -151,6 +172,7 @@ export function DynamicForm({
               ) : (
                 <input
                   {...common}
+                  placeholder={placeholder}
                   type={
                     ["email", "tel", "number", "date"].includes(field.type)
                       ? field.type

@@ -84,17 +84,6 @@ export function blocksFromContent(content: Content): PageBlock[] {
       content: item.desc,
     })),
   });
-  blocks.push({
-    blockType: "featuresList",
-    tagline: content.audience.tagline,
-    title: content.audience.title,
-    items: content.audience.items.map((item) => ({
-      icon: "people",
-      title: item.label,
-      desc: "",
-    })),
-    compact: true,
-  });
   if (content.testimonials.show)
     blocks.push({ blockType: "testimonials", ...content.testimonials });
   blocks.push({ blockType: "faq", ...content.faq });

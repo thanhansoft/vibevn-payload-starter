@@ -33,15 +33,17 @@ export function Stats({ stats }: { stats: Content["stats"] }) {
   const items = stats.items.filter((item) => item.value && item.label);
   if (!stats.show || !items.length) return null;
   return (
-    <section className="stats-band" aria-label="Số liệu nổi bật">
+    <section className="stats-band" aria-label="Tổng quan triển khai">
       <dl className="container stats">
         {items.map((item) => (
           <div className="stat" key={item.label}>
-            <span className="stat-icon">
-              <Icon name={item.icon} />
-            </span>
-            <dd>{item.value}</dd>
-            <dt>{item.label}</dt>
+            <dt>
+              <span className="stat-icon">
+                <Icon name={item.icon} />
+              </span>
+              {item.value}
+            </dt>
+            <dd>{item.label}</dd>
           </div>
         ))}
       </dl>

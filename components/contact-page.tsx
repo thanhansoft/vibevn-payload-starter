@@ -21,6 +21,10 @@ export function ContactPage({
   productsBase?: string;
 }) {
   const phone = contact.hotline || contact.phone;
+  const mapQuery =
+    kind === "contact" && contact.address?.trim()
+      ? encodeURIComponent(contact.address.trim())
+      : null;
   const channels = [
     {
       label: "Hotline",
@@ -100,6 +104,26 @@ export function ContactPage({
           {...(contact.errorMsg ? { failure: contact.errorMsg } : {})}
         />
       </section>
+      {mapQuery && (
+        <section className="contact-map" aria-labelledby="contact-map-title">
+          <h2 id="contact-map-title">Bản đồ</h2>
+          <iframe
+            title="Bản đồ địa chỉ liên hệ"
+            src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`}
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+          <a
+            className="text-link"
+            href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Mở trên Google Maps <Icon name="arrow" size={18} />
+          </a>
+        </section>
+      )}
     </div>
   );
 }

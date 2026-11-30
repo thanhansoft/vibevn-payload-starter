@@ -56,6 +56,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   ].filter((group) => group.base && group.docs?.length);
   const pages = (result?.pages ?? []).filter((page) => page.slug && page.title);
   const found = groups.length > 0 || pages.length > 0;
+  const title = q ? `Kết quả cho “${q}”` : "Tìm kiếm";
 
   return (
     <main id="main-content">
@@ -65,7 +66,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
             items={[{ label: "Tìm kiếm" }]}
             siteUrl={data.site.siteUrl}
           />
-          <h1>{q ? `Kết quả cho “${q}”` : "Tìm kiếm"}</h1>
+          <h1 data-long-title={title.length > 45 || undefined}>{title}</h1>
         </div>
       </header>
       <div className="container page">

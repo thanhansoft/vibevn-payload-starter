@@ -2,7 +2,7 @@
 
 // Products the visitor picked for a quote, kept in this browser (each site
 // has its own, its domain being its own origin) and sent with the quote form.
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Icon } from "@/components/icon";
 
@@ -85,23 +85,90 @@ export function AddToQuote({ item }: { item: QuoteItem }) {
   );
 }
 
-export function QuoteBadge({ href }: { href: string }) {
-  const count = useQuote().length;
+export function QuoteBadge({
+  href,
+  productsBase,
+}: {
+  href: string;
+  productsBase?: string;
+}) {
+  const items = useQuote();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   return (
-    <a
-      className="icon-button quote-badge"
-      href={href}
-      aria-label={
-        count ? `Yêu cầu báo giá: ${count} mục đã chọn` : "Yêu cầu báo giá"
-      }
-    >
-      <Icon name="bag" />
-      {count > 0 && (
-        <span className="badge-count" aria-hidden="true">
-          {count}
-        </span>
-      )}
-    </a>
+    <>
+      <button
+        type="button"
+        className="icon-button quote-badge"
+        aria-haspopup="dialog"
+        aria-label={`Giỏ báo giá: ${items.length} sản phẩm`}
+        onClick={() => dialog.current?.showModal()}
+      >
+        <Icon name="bag" />
+        {items.length > 0 && (
+          <span className="badge-count" aria-hidden="true">
+            {items.length}
+          </span>
+        )}
+      </button>
+      <dialog
+        ref={dialog}
+        className="quote-drawer"
+        aria-labelledby={titleId}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div className="quote-drawer-panel">
+          <div className="quote-drawer-header">
+            <h2 id={titleId}>Giỏ báo giá</h2>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Đóng giỏ báo giá"
+              onClick={() => dialog.current?.close()}
+            >
+              <Icon name="close" />
+            </button>
+          </div>
+          {items.length ? (
+            <ul className="quote-drawer-items">
+              {items.map((item) => {
+                const detailHref =
+                  productsBase && typeof item.slug === "string" && item.slug
+                    ? `/${productsBase}/${encodeURIComponent(item.slug)}`
+                    : undefined;
+                const contents = (
+                  <>
+                    {item.image && (
+                      <img src={item.image} alt="" width="56" height="48" loading="lazy" />
+                    )}
+                    <span>{item.title}</span>
+                  </>
+                );
+                return (
+                  <li key={item.id}>
+                    {detailHref ? (
+                      <a className="quote-drawer-item" href={detailHref}>
+                        {contents}
+                        <Icon name="chevron" size={18} />
+                      </a>
+                    ) : (
+                      <div className="quote-drawer-item">{contents}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="quote-drawer-empty muted">Giỏ báo giá chưa có sản phẩm.</p>
+          )}
+          <a className="button quote-drawer-action" href={href}>
+            Yêu cầu báo giá <Icon name="arrow" size={18} />
+          </a>
+        </div>
+      </dialog>
+    </>
   );
 }
 
@@ -134,7 +201,7 @@ export function SelectedProducts({
           {items.map((item) => (
             <li key={item.id}>
               {item.image && (
-                <img src={item.image} alt="" width="56" height="42" />
+                <img src={item.image} alt="" width="56" height="42" loading="lazy" />
               )}
               <span>{item.title}</span>
               <button

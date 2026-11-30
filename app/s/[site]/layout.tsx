@@ -110,7 +110,9 @@ export default async function SiteLayout({ children, params }: Props) {
           </div>
           <div className="header-tools">
             <SearchDialog keywords={keywords} />
-            {quoteHref && <QuoteBadge href={quoteHref} />}
+            {quoteHref && (
+              <QuoteBadge href={quoteHref} productsBase={routes.products} />
+            )}
             {quoteHref ? (
               <a className="button small header-cta" href={quoteHref}>
                 Báo giá ngay
@@ -132,7 +134,9 @@ export default async function SiteLayout({ children, params }: Props) {
               </summary>
               <div className="mobile-panel">
                 <SiteMenu items={nav} mobile />
-                {hotline && (
+                {quoteHref ? (
+                  <a className="button" href={quoteHref}>Báo giá ngay</a>
+                ) : hotline && (
                   <a className="button" href={telHref(hotline)}>
                     <Icon name="phone" />
                     {hotline}

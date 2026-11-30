@@ -74,18 +74,6 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         if (event.key === "ArrowLeft") go(current - 1);
       }}
     >
-      {slide.image && (
-        <img
-          className="hero-bg"
-          key={slide.image + current}
-          src={slide.image}
-          alt=""
-          width="1600"
-          height="900"
-          fetchPriority={current === 0 ? "high" : "auto"}
-        />
-      )}
-      <div className="hero-shade" aria-hidden="true" />
       <div className="container hero-inner">
         <div
           className="hero-body"
@@ -117,7 +105,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             <div className="actions">
               {slide.actions.map(({ href, label }, index) => (
                 <a
-                  className={index === 0 ? "button" : "button ghost-light"}
+                  className={index === 0 ? "button" : "button ghost"}
                   href={href}
                   key={`${href}-${label}`}
                 >
@@ -127,9 +115,22 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             </div>
           )}
         </div>
+        {slide.image && (
+          <div className="hero-media">
+            <img
+              className="hero-photo"
+              key={slide.image + current}
+              src={slide.image}
+              alt=""
+              width="1000"
+              height="667"
+              fetchPriority={current === 0 ? "high" : "auto"}
+            />
+          </div>
+        )}
       </div>
       {count > 1 && (
-        <>
+        <div className="container hero-controls">
           <button
             type="button"
             className="hero-arrow prev"
@@ -138,15 +139,6 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             onClick={() => go(current - 1)}
           >
             <Icon name="chevronLeft" />
-          </button>
-          <button
-            type="button"
-            className="hero-arrow next"
-            aria-label="Slide sau"
-            aria-controls="hero-slide"
-            onClick={() => go(current + 1)}
-          >
-            <Icon name="chevron" />
           </button>
           <div className="hero-dots" role="group" aria-label="Chọn slide">
             {slides.map((item, index) => (
@@ -161,7 +153,16 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               />
             ))}
           </div>
-        </>
+          <button
+            type="button"
+            className="hero-arrow next"
+            aria-label="Slide sau"
+            aria-controls="hero-slide"
+            onClick={() => go(current + 1)}
+          >
+            <Icon name="chevron" />
+          </button>
+        </div>
       )}
     </section>
   );
