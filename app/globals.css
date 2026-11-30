@@ -147,13 +147,31 @@ section {
   margin-top: 4px;
   color: var(--muted);
 }
+.logo-box {
+  display: inline-flex;
+  flex: none;
+}
 .logo {
-  /* Square marks, or a customer's wide logo up to 160px. */
+  /* Square marks; a wide logo up to 160px, 220px when it stands alone. */
   width: auto;
   max-width: 160px;
   height: 44px;
   object-fit: contain;
-  flex: none;
+}
+.logo-wide .logo {
+  max-width: min(220px, 48vw);
+}
+/* Payload's "Nền phía sau logo", on dark backgrounds. */
+.logo-plate {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: white;
+}
+.logo-white .logo {
+  filter: brightness(0) invert(1);
+}
+.footer-brand {
+  margin-bottom: 14px;
 }
 .logo-mark {
   display: grid;

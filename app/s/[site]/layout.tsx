@@ -1,3 +1,4 @@
+import { Brand } from "@/components/brand";
 import { FloatingContact } from "@/components/floating-contact";
 import { QuoteBadge } from "@/components/quote-cart";
 import { SearchDialog } from "@/components/search-dialog";
@@ -87,25 +88,7 @@ export default async function SiteLayout({ children, params }: Props) {
       <header className="header">
         <div className="container header-row">
           <a className="brand" href="/">
-            {brand.logoUrl ? (
-              <img
-                src={brand.logoUrl}
-                alt=""
-                width="44"
-                height="44"
-                loading="lazy"
-                className="logo"
-              />
-            ) : (
-              <span className="logo-mark" aria-hidden="true">
-                {brand.fallbackInitials ||
-                  (brand.shortName || brand.fullName || "V").slice(0, 1)}
-              </span>
-            )}
-            <span className="brand-text">
-              <strong>{brand.shortName || brand.fullName}</strong>
-              {brand.slogan ? <small>{brand.slogan}</small> : null}
-            </span>
+            <Brand branding={brand} />
           </a>
           <div className="desktop-nav">
             <SiteMenu items={nav} />
@@ -164,6 +147,11 @@ export default async function SiteLayout({ children, params }: Props) {
       <footer className="footer">
         <div className="container footer-grid">
           <div>
+            {brand.logoUrl ? (
+              <div className="brand footer-brand">
+                <Brand branding={brand} dark logoOnly />
+              </div>
+            ) : null}
             <strong>{contact.companyName || brand.fullName}</strong>
             {brand.slogan ? <p>{brand.slogan}</p> : null}
             {contact.taxCode ? <p>MST: {contact.taxCode}</p> : null}

@@ -68,6 +68,10 @@ export interface Shell {
     shortName: string;
     fallbackInitials: string;
     slogan: string;
+    // "Ẩn tên thương hiệu bên cạnh logo" and "Nền phía sau logo"
+    // (none | plate | white); see components/brand.tsx.
+    hideBrandName?: boolean;
+    logoBackdrop?: string;
   };
   // secondaryColor may be "auto" (derive from the primary).
   themeSettings: {
