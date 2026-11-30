@@ -145,6 +145,8 @@ export interface FindResult<T = Doc> {
 export interface PageResponse {
   meta?: { title?: string; description?: string; image?: string };
   pageContent?: Json;
+  // The page's blocks ({ blockType, ... }); media fields come as objects.
+  layout?: Array<{ blockType: string } & Record<string, unknown>>;
   updatedAt?: string;
 }
 

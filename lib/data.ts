@@ -3,7 +3,12 @@
 import { cache } from "react";
 
 import defaults from "@/vibevn.content.json";
-import type { ContactInfo, MenuItem, Shell } from "@/lib/vibevn/payload-client";
+import type {
+  ContactInfo,
+  FormField,
+  MenuItem,
+  Shell,
+} from "@/lib/vibevn/payload-client";
 import {
   clientFor,
   resolveSite,
@@ -186,72 +191,79 @@ export const loadForm = cache(
         item.blockType === "contactForm" ||
         item.blockType === "quoteRequestForm",
     );
-    const fields = (block?.formFields ?? [])
-      .filter((field) => /^[a-zA-Z][a-zA-Z0-9_]{0,40}$/.test(field.name ?? ""))
-      .map((field) => ({
-        name: field.name,
-        label: field.label || field.name,
-        type: field.type ?? "text",
-        width: field.width === "half" ? ("half" as const) : ("full" as const),
-        required: Boolean(field.required),
-        options: (field.options ?? [])
-          .map((option) =>
-            typeof option === "string"
-              ? { label: option, value: option }
-              : {
-                  label: option.label || option.value || "",
-                  value: option.value || option.label || "",
-                },
-          )
-          .filter((option) => option.value),
-        placeholder:
-          typeof field.placeholder === "string"
-            ? field.placeholder.slice(0, 120)
-            : "",
-      }));
-    const estimateItems = Array.isArray(block?.estimateItems)
-      ? (
-          block.estimateItems as Array<{
-            title?: unknown;
-            description?: unknown;
-          }>
-        )
-          .map((item) => ({
-            title: typeof item?.title === "string" ? item.title : "",
-            description:
-              typeof item?.description === "string" ? item.description : "",
-          }))
-          .filter((item) => item.title)
-      : [];
-    return {
-      fields,
-      submitText: typeof block?.submitText === "string" ? block.submitText : "",
-      selectedTitle:
-        typeof block?.selectedProductsTitle === "string"
-          ? block.selectedProductsTitle
-          : "",
-      selectedEmpty:
-        typeof block?.selectedProductsEmptyText === "string"
-          ? block.selectedProductsEmptyText
-          : "",
-      // Quotes: what the price depends on, when the business turned it on.
-      estimate:
-        block?.showEstimateSection === true && estimateItems.length
-          ? {
-              title:
-                typeof block.estimateTitle === "string"
-                  ? block.estimateTitle
-                  : "",
-              description:
-                typeof block.estimateDescription === "string"
-                  ? block.estimateDescription
-                  : "",
-              items: estimateItems,
-            }
-          : null,
-    };
+    return formFromBlock(block);
   },
 );
+
+// A form block (contactForm, quoteRequestForm) as this template draws it.
+export function formFromBlock(
+  block: Record<string, any> | undefined | null,
+): FormConfig {
+  const fields = ((block?.formFields ?? []) as FormField[])
+    .filter((field) => /^[a-zA-Z][a-zA-Z0-9_]{0,40}$/.test(field.name ?? ""))
+    .map((field) => ({
+      name: field.name,
+      label: field.label || field.name,
+      type: field.type ?? "text",
+      width: field.width === "half" ? ("half" as const) : ("full" as const),
+      required: Boolean(field.required),
+      options: (field.options ?? [])
+        .map((option) =>
+          typeof option === "string"
+            ? { label: option, value: option }
+            : {
+                label: option.label || option.value || "",
+                value: option.value || option.label || "",
+              },
+        )
+        .filter((option) => option.value),
+      placeholder:
+        typeof field.placeholder === "string"
+          ? field.placeholder.slice(0, 120)
+          : "",
+    }));
+  const estimateItems = Array.isArray(block?.estimateItems)
+    ? (
+        block.estimateItems as Array<{
+          title?: unknown;
+          description?: unknown;
+        }>
+      )
+        .map((item) => ({
+          title: typeof item?.title === "string" ? item.title : "",
+          description:
+            typeof item?.description === "string" ? item.description : "",
+        }))
+        .filter((item) => item.title)
+    : [];
+  return {
+    fields,
+    submitText: typeof block?.submitText === "string" ? block.submitText : "",
+    selectedTitle:
+      typeof block?.selectedProductsTitle === "string"
+        ? block.selectedProductsTitle
+        : "",
+    selectedEmpty:
+      typeof block?.selectedProductsEmptyText === "string"
+        ? block.selectedProductsEmptyText
+        : "",
+    // Quotes: what the price depends on, when the business turned it on.
+    estimate:
+      block?.showEstimateSection === true && estimateItems.length
+        ? {
+            title:
+              typeof block.estimateTitle === "string"
+                ? block.estimateTitle
+                : "",
+            description:
+              typeof block.estimateDescription === "string"
+                ? block.estimateDescription
+                : "",
+            items: estimateItems,
+          }
+        : null,
+  };
+}
 
 export interface FormConfig {
   fields: Array<{

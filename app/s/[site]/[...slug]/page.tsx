@@ -9,7 +9,8 @@ import {
   moduleCategories,
   moduleItems,
 } from "@/lib/module-navigation";
-import { Features } from "@/components/blocks";
+import { PageBlocks } from "@/components/page-blocks";
+import { aboutBlocksFromContent, usableLayout } from "@/lib/blocks";
 import { Icon } from "@/components/icon";
 import { ContactPage } from "@/components/contact-page";
 import { AddToQuote } from "@/components/quote-cart";
@@ -36,7 +37,10 @@ type Params = { params: Promise<{ site: string; slug: string[] }> };
 
 const perPage = 9;
 type View =
-  | { kind: "about"; page: { pageContent?: unknown } | null }
+  | {
+      kind: "about";
+      page: { pageContent?: unknown; layout?: unknown } | null;
+    }
   | { kind: "contact" }
   | { kind: "quote" }
   | {
@@ -266,49 +270,23 @@ export default async function SubPage({ params }: Params) {
   const siteUrl = data.site.siteUrl;
 
   if (v.kind === "about") {
-    const about = content.about;
+    // The business's own about page blocks on Payload, else the same blocks
+    // built from the template's text; any rich text the business wrote last.
+    const layout = usableLayout(v.page?.layout);
+    const blocks = layout.length ? layout : aboutBlocksFromContent(content);
+    const heading =
+      (blocks.find((block) => block.blockType === "features")?.content
+        ?.title as string | undefined) ||
+      content.about.title ||
+      "Giới thiệu";
     return (
-      <PageFrame
-        title={about.title || "Giới thiệu"}
-        trail={[]}
-        siteUrl={siteUrl}
-      >
-        <div className="container page">
-          {(about.image || about.description) && (
-            <div className="split about-panel">
-              {about.image && (
-                <div className="about-media">
-                  <img
-                    src={about.image}
-                    alt=""
-                    width="1000"
-                    height="667"
-                    loading="lazy"
-                  />
-                  {about.badgeText && (
-                    <p className="about-badge">{about.badgeText}</p>
-                  )}
-                </div>
-              )}
-              {about.description && (
-                <div className="lead">
-                  {about.description
-                    .split(/\n{2,}/)
-                    .filter(Boolean)
-                    .map((text) => (
-                      <p key={text}>{text}</p>
-                    ))}
-                </div>
-              )}
-            </div>
-          )}
-          {hasText(v.page?.pageContent) && (
-            <div className="article">
-              <RichText value={v.page!.pageContent as never} />
-            </div>
-          )}
-        </div>
-        <Features block={content.features} />
+      <PageFrame title={heading} trail={[]} siteUrl={siteUrl}>
+        <PageBlocks blocks={blocks} data={data} />
+        {hasText(v.page?.pageContent) && (
+          <div className="container page narrow article">
+            <RichText value={v.page!.pageContent as never} />
+          </div>
+        )}
       </PageFrame>
     );
   }
