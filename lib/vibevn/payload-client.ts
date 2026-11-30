@@ -69,7 +69,12 @@ export interface Shell {
     fallbackInitials: string;
     slogan: string;
   };
-  themeSettings: { primaryColor?: string; secondaryColor?: string };
+  // secondaryColor may be "auto" (derive from the primary).
+  themeSettings: {
+    primaryColor?: string;
+    secondaryColor?: string;
+    tertiaryColor?: string;
+  };
   footerData: {
     socialLinks?: Array<{ platform?: string; url?: string }>;
   } | null;

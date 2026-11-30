@@ -1,7 +1,6 @@
 /* Default palette from the design system. Tenant colors inherit from .site. */
 :root {
-  --primary: #0f172a;
-  --accent: #0369a1;
+  --primary: #0369a1;
   --ink: #0f172a;
   --muted: #475569;
   --soft: #f4f8fb;
@@ -20,13 +19,25 @@ body {
   margin: 0;
 }
 .site {
-  --link: color-mix(in srgb, var(--accent) 48%, #0f172a);
-  --solid: color-mix(in srgb, var(--accent) 54%, #0f172a);
-  --wash: color-mix(in srgb, var(--accent) 7%, white);
-  --tint: color-mix(in srgb, var(--accent) 16%, white);
-  --tech-navy: color-mix(in srgb, var(--primary) 45%, #0b1528);
-  --tech-blue: color-mix(in srgb, var(--accent) 48%, #0b1528);
-  --tech-glow: color-mix(in srgb, var(--accent) 24%, white);
+  /* Payload's theme: primary = buttons, links, highlights (exactly as chosen);
+     secondary = dark bands and footer (auto = from primary);
+     tertiary = small accents (else primary). */
+  --accent: var(--tertiary, var(--primary));
+  --link: color-mix(in srgb, var(--primary) 88%, #0f172a);
+  --solid: var(--primary);
+  --wash: color-mix(in srgb, var(--primary) 7%, white);
+  --tint: color-mix(in srgb, var(--primary) 16%, white);
+  --tech-navy: color-mix(
+    in srgb,
+    var(--secondary, var(--primary)) 40%,
+    #0b1528
+  );
+  --tech-blue: color-mix(
+    in srgb,
+    var(--secondary, var(--primary)) 62%,
+    #0b1528
+  );
+  --tech-glow: color-mix(in srgb, var(--primary) 28%, white);
   --accent-soft: var(--wash);
   --accent-ink: var(--link);
   --shadow: 0 16px 40px -24px rgb(15 23 42 / 28%);
@@ -137,7 +148,9 @@ section {
   color: var(--muted);
 }
 .logo {
-  width: 44px;
+  /* Square marks, or a customer's wide logo up to 160px. */
+  width: auto;
+  max-width: 160px;
   height: 44px;
   object-fit: contain;
   flex: none;
@@ -522,7 +535,12 @@ section {
 .page-masthead {
   padding-block: 12px clamp(28px, 5vw, 64px);
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(115deg, var(--soft), var(--wash) 58%, var(--tint));
+  background: linear-gradient(
+    115deg,
+    var(--soft),
+    var(--wash) 58%,
+    var(--tint)
+  );
 }
 .page-masthead h1 {
   margin: 12px 0 0;
@@ -1198,7 +1216,9 @@ section {
   }
 }
 @keyframes hero-fade {
-  from { opacity: 0.65; }
+  from {
+    opacity: 0.65;
+  }
 }
 .hero-controls,
 .hero-dots {
@@ -1223,7 +1243,9 @@ section {
 .hero-arrow {
   border: 1px solid var(--line);
   background: white;
-  transition: background-color 200ms, border-color 200ms;
+  transition:
+    background-color 200ms,
+    border-color 200ms;
 }
 .hero-arrow:hover {
   border-color: var(--link);
@@ -1240,7 +1262,9 @@ section {
   border-radius: 999px;
   background: var(--link);
   opacity: 0.55;
-  transition: width 200ms, opacity 200ms;
+  transition:
+    width 200ms,
+    opacity 200ms;
 }
 .hero-dot:is(:hover, [aria-pressed="true"])::before {
   opacity: 1;
@@ -1542,7 +1566,9 @@ section {
   }
 }
 @keyframes quote-drawer-enter {
-  from { transform: translateX(100%); }
+  from {
+    transform: translateX(100%);
+  }
 }
 .quote-drawer-panel {
   display: flex;

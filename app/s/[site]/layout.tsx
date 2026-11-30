@@ -58,7 +58,9 @@ export default async function SiteLayout({ children, params }: Props) {
   const hotline = contact.hotline || contact.phone;
   const style = {
     "--primary": color(shell.themeSettings?.primaryColor),
-    "--accent": color(shell.themeSettings?.secondaryColor),
+    // "auto" (or nothing) lets the template derive it from the primary.
+    "--secondary": color(shell.themeSettings?.secondaryColor),
+    "--tertiary": color(shell.themeSettings?.tertiaryColor),
   } as CSSProperties;
   const socials = (shell.footerData?.socialLinks ?? []).filter((link) =>
     link.url?.startsWith("https://"),
@@ -135,12 +137,16 @@ export default async function SiteLayout({ children, params }: Props) {
               <div className="mobile-panel">
                 <SiteMenu items={nav} mobile />
                 {quoteHref ? (
-                  <a className="button" href={quoteHref}>Báo giá ngay</a>
-                ) : hotline && (
-                  <a className="button" href={telHref(hotline)}>
-                    <Icon name="phone" />
-                    {hotline}
+                  <a className="button" href={quoteHref}>
+                    Báo giá ngay
                   </a>
+                ) : (
+                  hotline && (
+                    <a className="button" href={telHref(hotline)}>
+                      <Icon name="phone" />
+                      {hotline}
+                    </a>
+                  )
                 )}
               </div>
             </details>
