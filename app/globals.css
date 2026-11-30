@@ -147,17 +147,8 @@ section {
   margin-top: 4px;
   color: var(--muted);
 }
-/* "NAME | SECOND LINE": both lines bold, the second in the secondary colour,
-   both stretched to the same width. */
-.brand-split {
-  width: max-content;
-}
-.brand-split strong,
-.brand-split small {
-  display: block;
-  text-align: justify;
-  text-align-last: justify;
-}
+/* "NAME | SECOND LINE": both lines bold, left aligned, the second in the
+   secondary colour. */
 .brand-split small {
   margin-top: 2px;
   color: var(--secondary, var(--link));
