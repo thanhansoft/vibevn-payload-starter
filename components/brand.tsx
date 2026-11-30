@@ -20,7 +20,7 @@ export function Brand({
   // The footer writes the company name itself.
   logoOnly?: boolean;
 }) {
-  const { title, subtitle } = brandLines(branding);
+  const { title, subtitle, split } = brandLines(branding);
   const showText = !branding.logoUrl || (!logoOnly && !branding.hideBrandName);
   const backdrop = dark ? logoBackdrop(branding.logoBackdrop) : "none";
   return (
@@ -45,7 +45,7 @@ export function Brand({
         </span>
       )}
       {showText && (
-        <span className="brand-text">
+        <span className={split ? "brand-text brand-split" : "brand-text"}>
           <strong>{title}</strong>
           {subtitle ? <small>{subtitle}</small> : null}
         </span>

@@ -147,12 +147,15 @@ export default async function SiteLayout({ children, params }: Props) {
       <footer className="footer">
         <div className="container footer-grid">
           <div>
-            {brand.logoUrl ? (
-              <div className="brand footer-brand">
-                <Brand branding={brand} dark logoOnly />
-              </div>
+            {/* The same logo and name as the header, on the dark footer. */}
+            <div className="brand footer-brand">
+              <Brand branding={brand} dark />
+            </div>
+            {contact.companyName || brand.fullName ? (
+              <p className="footer-company">
+                {contact.companyName || brand.fullName}
+              </p>
             ) : null}
-            <strong>{contact.companyName || brand.fullName}</strong>
             {brand.slogan ? <p>{brand.slogan}</p> : null}
             {contact.taxCode ? <p>MST: {contact.taxCode}</p> : null}
           </div>

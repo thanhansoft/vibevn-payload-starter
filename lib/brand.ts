@@ -10,6 +10,8 @@ export function brandLines(branding: Shell["branding"]) {
   return {
     title: first || name,
     subtitle: name.includes("|") ? second : branding.slogan || "",
+    // A "|" name: both lines are the name, drawn alike (bold, same width).
+    split: name.includes("|") && !!second,
   };
 }
 

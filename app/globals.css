@@ -147,6 +147,27 @@ section {
   margin-top: 4px;
   color: var(--muted);
 }
+/* "NAME | SECOND LINE": both lines bold, the second in the secondary colour,
+   both stretched to the same width. */
+.brand-split {
+  width: max-content;
+}
+.brand-split strong,
+.brand-split small {
+  display: block;
+  text-align: justify;
+  text-align-last: justify;
+}
+.brand-split small {
+  margin-top: 2px;
+  color: var(--secondary, var(--link));
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.footer .brand-split small {
+  color: var(--tech-glow);
+}
 .logo-box {
   display: inline-flex;
   flex: none;
@@ -171,7 +192,16 @@ section {
   filter: brightness(0) invert(1);
 }
 .footer-brand {
+  display: flex;
+  width: fit-content;
   margin-bottom: 14px;
+}
+.footer .brand-text,
+.footer .brand-text small {
+  color: white;
+}
+.footer-company {
+  font-weight: 700;
 }
 .logo-mark {
   display: grid;
