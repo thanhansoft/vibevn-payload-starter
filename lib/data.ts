@@ -204,9 +204,25 @@ export const loadForm = cache(
                 },
           )
           .filter((option) => option.value),
-        // Placeholders and the cost estimate are left out: Payload's defaults
-        // for them describe another trade until the customer edits them.
+        placeholder:
+          typeof field.placeholder === "string"
+            ? field.placeholder.slice(0, 120)
+            : "",
       }));
+    const estimateItems = Array.isArray(block?.estimateItems)
+      ? (
+          block.estimateItems as Array<{
+            title?: unknown;
+            description?: unknown;
+          }>
+        )
+          .map((item) => ({
+            title: typeof item?.title === "string" ? item.title : "",
+            description:
+              typeof item?.description === "string" ? item.description : "",
+          }))
+          .filter((item) => item.title)
+      : [];
     return {
       fields,
       submitText: typeof block?.submitText === "string" ? block.submitText : "",
@@ -218,6 +234,21 @@ export const loadForm = cache(
         typeof block?.selectedProductsEmptyText === "string"
           ? block.selectedProductsEmptyText
           : "",
+      // Quotes: what the price depends on, when the business turned it on.
+      estimate:
+        block?.showEstimateSection === true && estimateItems.length
+          ? {
+              title:
+                typeof block.estimateTitle === "string"
+                  ? block.estimateTitle
+                  : "",
+              description:
+                typeof block.estimateDescription === "string"
+                  ? block.estimateDescription
+                  : "",
+              items: estimateItems,
+            }
+          : null,
     };
   },
 );
@@ -230,10 +261,16 @@ export interface FormConfig {
     width: "half" | "full";
     required: boolean;
     options: Array<{ label: string; value: string }>;
+    placeholder: string;
   }>;
   submitText: string;
   selectedTitle: string;
   selectedEmpty: string;
+  estimate: {
+    title: string;
+    description: string;
+    items: Array<{ title: string; description: string }>;
+  } | null;
 }
 
 export interface SiteData {

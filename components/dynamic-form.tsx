@@ -19,6 +19,7 @@ const fallbackFields: Field[] = [
     width: "half",
     required: true,
     options: [],
+    placeholder: "",
   },
   {
     name: "phone",
@@ -27,6 +28,7 @@ const fallbackFields: Field[] = [
     width: "half",
     required: true,
     options: [],
+    placeholder: "",
   },
   {
     name: "email",
@@ -35,6 +37,7 @@ const fallbackFields: Field[] = [
     width: "full",
     required: false,
     options: [],
+    placeholder: "",
   },
   {
     name: "message",
@@ -43,6 +46,7 @@ const fallbackFields: Field[] = [
     width: "full",
     required: false,
     options: [],
+    placeholder: "",
   },
 ];
 
@@ -120,6 +124,7 @@ export function DynamicForm({
             name: field.name,
             required: field.required,
             autoComplete: autocomplete[field.name],
+            ...(field.placeholder ? { placeholder: field.placeholder } : {}),
           };
           return (
             <div

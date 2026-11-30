@@ -76,6 +76,23 @@ export function ContactPage({
           {kind === "quote" ? "Thông tin yêu cầu báo giá" : "Gửi lời nhắn"}
         </h2>
         {description && <p>{description}</p>}
+        {kind === "quote" && form?.estimate && (
+          <section className="estimate">
+            {form.estimate.title && <h2>{form.estimate.title}</h2>}
+            {form.estimate.description && <p>{form.estimate.description}</p>}
+            <ul>
+              {form.estimate.items.map((item) => (
+                <li key={item.title}>
+                  <Icon name="check" size={18} />
+                  <span>
+                    <strong>{item.title}</strong>
+                    {item.description && <small>{item.description}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <DynamicForm
           form={form}
           kind={kind}

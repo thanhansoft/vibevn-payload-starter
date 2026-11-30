@@ -1834,3 +1834,31 @@ section {
   border-radius: 10px;
   object-fit: cover;
 }
+
+/* Quote: what the price depends on (Payload estimate section). */
+.estimate {
+  margin-bottom: 28px;
+}
+.estimate h2 {
+  font-size: 1.2rem;
+}
+.estimate ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.estimate li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.estimate svg {
+  flex: none;
+  color: var(--link, var(--primary));
+}
+.estimate small {
+  display: block;
+  color: var(--muted);
+}
