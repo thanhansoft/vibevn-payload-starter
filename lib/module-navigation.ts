@@ -20,6 +20,18 @@ export const collections: Record<
     sort: "-publishedDate",
     label: "Tin tức",
   },
+  videos: {
+    collection: "videos",
+    categories: "video-categories",
+    sort: "-publishedDate",
+    label: "Video",
+  },
+  projects: {
+    collection: "projects",
+    categories: "project-categories",
+    sort: "-publishedDate",
+    label: "Dự án",
+  },
 };
 
 export const moduleCategories = cache(

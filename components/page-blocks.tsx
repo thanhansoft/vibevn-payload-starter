@@ -56,7 +56,7 @@ async function ListBlock({
 }: {
   block: PageBlock;
   data: SiteData;
-  module: "services" | "products" | "news";
+  module: "services" | "products" | "news" | "videos" | "projects";
 }) {
   const base = data.routes[module];
   if (!base) return null;
@@ -65,12 +65,14 @@ async function ListBlock({
     services: { collection: "services", sort: "sort", fallback: 6 },
     products: { collection: "products", sort: "-createdAt", fallback: 8 },
     news: { collection: "news-posts", sort: "-publishedDate", fallback: 3 },
+    videos: { collection: "videos", sort: "-publishedDate", fallback: 3 },
+    projects: { collection: "projects", sort: "-publishedDate", fallback: 4 },
   }[module];
   const limit = limitOf(block.limit, spec.fallback, 12);
   const where =
     module === "services"
       ? undefined
-      : module === "news" && block.filterType === "featured"
+      : module !== "products" && block.filterType === "featured"
         ? { isFeatured: { equals: true } }
         : module === "products"
           ? filterOf(block.filterType)
@@ -115,6 +117,7 @@ async function ListBlock({
           base={base}
           showPrice={module === "products"}
           showDate={module === "news"}
+          video={module === "videos"}
         />
       </div>
     </section>
@@ -353,6 +356,10 @@ function Block({
       return <ListBlock block={block} data={data} module="products" />;
     case "newsList":
       return <ListBlock block={block} data={data} module="news" />;
+    case "videoList":
+      return <ListBlock block={block} data={data} module="videos" />;
+    case "projectList":
+      return <ListBlock block={block} data={data} module="projects" />;
     case "contactForm":
       return <ContactBlock block={block} data={data} />;
     case "richText":

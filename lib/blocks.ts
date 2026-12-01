@@ -19,6 +19,8 @@ export const drawnBlocks = new Set([
   "testimonials",
   "faq",
   "newsList",
+  "videoList",
+  "projectList",
   "cta",
   "contactForm",
   "richText",
@@ -88,6 +90,10 @@ export function blocksFromContent(content: Content): PageBlock[] {
     blocks.push({ blockType: "testimonials", ...content.testimonials });
   blocks.push({ blockType: "faq", ...content.faq });
   blocks.push({ blockType: "newsList", ...content.newsList });
+  if (content.videoList)
+    blocks.push({ blockType: "videoList", ...content.videoList });
+  if (content.projectList)
+    blocks.push({ blockType: "projectList", ...content.projectList });
   blocks.push({
     blockType: "cta",
     ...content.cta,

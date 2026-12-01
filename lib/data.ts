@@ -103,6 +103,9 @@ export interface Content {
     items: Array<{ question: string; answer: string }>;
   };
   newsList: ListBlock;
+  // Only in templates that show videos or projects on the home page.
+  videoList?: ListBlock;
+  projectList?: ListBlock;
   cta: {
     tagline: string;
     headline: string;
@@ -157,6 +160,9 @@ const defaultPaths: Record<string, string> = {
   "san-pham": "products",
   "dich-vu": "services",
   "tin-tuc": "news",
+  video: "videos",
+  "du-an": "projects",
+  "cong-trinh": "projects",
 };
 
 export function resolveLink(

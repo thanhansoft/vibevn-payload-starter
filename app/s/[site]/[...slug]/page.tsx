@@ -14,7 +14,10 @@ import { aboutBlocksFromContent, usableLayout } from "@/lib/blocks";
 import { Icon } from "@/components/icon";
 import { ContactPage } from "@/components/contact-page";
 import { AddToQuote } from "@/components/quote-cart";
+import { ProjectGallery } from "@/components/project-gallery";
 import { Cards, Pager, dateText } from "@/components/sections";
+import { VideoPlayer } from "@/components/video-player";
+import { videoRatio, videoSource, videoThumb } from "@/lib/video";
 import {
   hasText,
   imageUrl,
@@ -350,6 +353,7 @@ export default async function SubPage({ params }: Params) {
               heading="h2"
               showDate={v.module === "news"}
               showPrice={v.module === "products"}
+              video={v.module === "videos"}
             />
           ) : (
             <p className="empty">
@@ -371,9 +375,39 @@ export default async function SubPage({ params }: Params) {
   const featured = news
     .filter((item) => v.module !== "news" || item.id !== v.doc.id)
     .slice(0, 4);
-  const image = imageUrl(v.doc.image?.sizes?.card_3x2) ?? imageUrl(v.doc.image);
+  const isVideo = v.module === "videos";
+  const isProject = v.module === "projects";
+  const image = isVideo
+    ? undefined
+    : (imageUrl(v.doc.image?.sizes?.card_3x2) ?? imageUrl(v.doc.image));
   const date =
-    v.module === "news" && dateText(v.doc.publishedDate ?? v.doc.createdAt);
+    (v.module === "news" || isVideo) &&
+    dateText(v.doc.publishedDate ?? v.doc.createdAt);
+  const photos = isProject
+    ? (v.doc.gallery ?? [])
+        .map((entry) => ({
+          url: imageUrl(entry?.image) ?? "",
+          ...(entry?.caption ? { caption: entry.caption } : {}),
+        }))
+        .filter((photo) => photo.url)
+        .slice(0, 40)
+    : [];
+  const facts = isProject
+    ? (
+        [
+          ["Loại hình", v.doc.client],
+          ["Địa điểm", v.doc.location],
+          ["Năm", v.doc.year],
+          ["Quy mô", v.doc.area],
+          ["Hạng mục", v.doc.projectType],
+        ] as Array<[string, unknown]>
+      )
+        .map(([label, value]) => [label, String(value ?? "").trim()])
+        .filter(([, value]) => value)
+    : [];
+  const solutions = isProject
+    ? (v.doc.solutions ?? []).map((item) => item?.trim()).filter(Boolean)
+    : [];
   const description = v.doc.excerpt || v.doc.shortDescription;
   const product = v.module === "products";
   const gallery = product
@@ -402,7 +436,32 @@ export default async function SubPage({ params }: Params) {
       <div className="container page detail-layout">
         <article className="article detail-article">
           {date && <p className="muted">{date}</p>}
+          {isVideo && (
+            <VideoPlayer
+              title={v.doc.title}
+              thumb={videoThumb(v.doc)}
+              source={videoSource(v.doc)}
+              ratio={videoRatio(v.doc)}
+            />
+          )}
           {description && <p className="lead">{description}</p>}
+          {!!facts.length && (
+            <dl className="project-facts">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {!!solutions.length && (
+            <ul className="product-specs">
+              {solutions.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          )}
           {product && (
             <div className="product-buy">
               <p className="price big">
@@ -471,6 +530,7 @@ export default async function SubPage({ params }: Params) {
             </ul>
           )}
           <RichText value={v.doc.content} />
+          {isProject && <ProjectGallery title={v.doc.title} photos={photos} />}
           {!product && data.routes.contact && (
             <a className="button" href={`/${data.routes.contact}`}>
               Liên hệ tư vấn <Icon name="arrow" size={18} />

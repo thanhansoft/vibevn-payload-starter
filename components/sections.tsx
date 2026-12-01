@@ -1,6 +1,7 @@
 import { Icon } from "@/components/icon";
 import type { Doc } from "@/lib/vibevn/payload-client";
 import { imageUrl, oldPriceText, priceText } from "@/lib/data";
+import { videoThumb } from "@/lib/video";
 
 const dateText = (value: string | null | undefined) => {
   const time = value ? Date.parse(value) : NaN;
@@ -13,28 +14,44 @@ export function Cards({
   base,
   showDate = false,
   showPrice = false,
+  video = false,
   heading: Heading = "h3",
 }: {
   docs: Doc[];
   base: string;
   showDate?: boolean;
   showPrice?: boolean;
+  // Video cards: the video's picture, with a play mark.
+  video?: boolean;
   heading?: "h2" | "h3";
 }) {
   return (
     <div className="cards">
       {docs.map((doc) => {
-        const image =
-          imageUrl(doc.image?.sizes?.grid_3x2 ?? doc.image?.sizes?.thumbnail) ??
-          imageUrl(doc.image);
+        const image = video
+          ? videoThumb(doc)
+          : (imageUrl(
+              doc.image?.sizes?.grid_3x2 ?? doc.image?.sizes?.thumbnail,
+            ) ?? imageUrl(doc.image));
         return (
-          <a key={doc.id} className="card" href={`/${base}/${doc.slug}`}>
+          <a
+            key={doc.id}
+            className={video ? "card video-card" : "card"}
+            href={`/${base}/${doc.slug}`}
+          >
             {image ? (
-              <img
-                src={image}
-                alt={doc.image?.alt || doc.title}
-                loading="lazy"
-              />
+              <span className="card-media">
+                <img
+                  src={image}
+                  alt={doc.image?.alt || doc.title}
+                  loading="lazy"
+                />
+                {video ? (
+                  <span className="video-play" aria-hidden="true">
+                    <Icon name="play" size={22} />
+                  </span>
+                ) : null}
+              </span>
             ) : null}
             <div className="card-body">
               {showDate && dateText(doc.publishedDate ?? doc.createdAt) ? (

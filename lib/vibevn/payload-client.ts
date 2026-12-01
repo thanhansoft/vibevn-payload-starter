@@ -136,10 +136,24 @@ export interface Doc {
     badge?: string | null;
   } | null;
   displayPrice?: string | null;
-  gallery?: Array<{ image?: MediaRef | null }> | null;
+  gallery?: Array<{ image?: MediaRef | null; caption?: string | null }> | null;
   features?: Array<{ text?: string | null }> | null;
   isFeatured?: boolean | null;
   isBestSeller?: boolean | null;
+  // Videos: the link the customer pasted; Payload finds the platform, id and
+  // thumbnail when it saves.
+  urlOrCode?: string | null;
+  platform?: string | null;
+  aspectRatio?: string | null;
+  videoId?: string | null;
+  thumbnailUrl?: string | null;
+  // Projects ("Dự án / Công trình").
+  client?: string | null;
+  location?: string | null;
+  year?: string | number | null;
+  area?: string | null;
+  projectType?: string | null;
+  solutions?: string[] | null;
 }
 
 export interface FindResult<T = Doc> {
