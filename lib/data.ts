@@ -420,12 +420,42 @@ export function hasText(value: unknown): boolean {
 const vnd = new Intl.NumberFormat("vi-VN");
 
 // "1.500.000 ₫", Payload's own display text, or "Liên hệ".
+export const moneyText = (value: number) => `${vnd.format(value)} ₫`;
+
+// The shop (cart and orders), when the site has products and the business
+// left "Kích hoạt tính năng Bán hàng" on in Payload.
+export function shopOf(
+  data: SiteData,
+): { cartSlug: string; vatRate: number; shippingFee: number } | undefined {
+  const config = data.shell.moduleConfigs?.products;
+  if (!data.routes.products || config?.enableShop === false) return undefined;
+  const slug = (config?.cartSlug ?? "").trim();
+  const number = (value: unknown, fallback: number) =>
+    typeof value === "number" && value >= 0 ? value : fallback;
+  return {
+    cartSlug: /^[a-z0-9-]{1,60}$/.test(slug) ? slug : "gio-hang",
+    vatRate: number(config?.vatRate, 8),
+    shippingFee: number(config?.shippingFee, 30_000),
+  };
+}
+
 export function priceText(doc: {
+  type?: string | null;
   pricing?: { price?: number | null } | null;
+  variants?: Array<{ price?: number | null }> | null;
   displayPrice?: string | null;
 }): string {
+  // A product with options: its lowest price.
+  if (doc.type === "variable") {
+    const prices = (doc.variants ?? [])
+      .map((variant) => variant?.price)
+      .filter(
+        (price): price is number => typeof price === "number" && price > 0,
+      );
+    if (prices.length) return `Từ ${moneyText(Math.min(...prices))}`;
+  }
   const price = doc.pricing?.price;
-  if (typeof price === "number" && price > 0) return `${vnd.format(price)} ₫`;
+  if (typeof price === "number" && price > 0) return moneyText(price);
   return doc.displayPrice?.trim() || "Liên hệ";
 }
 

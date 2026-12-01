@@ -1,4 +1,5 @@
 import { Brand } from "@/components/brand";
+import { CartButton } from "@/components/cart";
 import { FloatingContact } from "@/components/floating-contact";
 import { QuoteBadge } from "@/components/quote-cart";
 import { SearchDialog } from "@/components/search-dialog";
@@ -9,7 +10,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 
-import { loadSite, telHref } from "@/lib/data";
+import { loadSite, shopOf, telHref } from "@/lib/data";
 
 // Pages are made on the first visit and kept 60 s per site (ISR); VibeVN's
 // webhook refreshes a tenant's pages as soon as the customer publishes.
@@ -77,6 +78,7 @@ export default async function SiteLayout({ children, params }: Props) {
     )
     .slice(0, 3);
   const quoteHref = routes.quote ? `/${routes.quote}` : undefined;
+  const shop = shopOf(data);
   return (
     <div className="site" style={style}>
       <a className="skip-link" href="#main-content">
@@ -95,8 +97,15 @@ export default async function SiteLayout({ children, params }: Props) {
           </div>
           <div className="header-tools">
             <SearchDialog keywords={keywords} />
-            {quoteHref && (
-              <QuoteBadge href={quoteHref} productsBase={routes.products} />
+            {shop ? (
+              <CartButton
+                href={`/${shop.cartSlug}`}
+                productsBase={routes.products}
+              />
+            ) : (
+              quoteHref && (
+                <QuoteBadge href={quoteHref} productsBase={routes.products} />
+              )
             )}
             {quoteHref ? (
               <a className="button small header-cta" href={quoteHref}>

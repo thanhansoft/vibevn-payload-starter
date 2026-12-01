@@ -94,7 +94,18 @@ export interface Shell {
     viewAll?: string;
     noRecord?: string;
   };
-  moduleConfigs: Record<string, { label?: string; slug?: string } | null>;
+  moduleConfigs: Record<
+    string,
+    {
+      label?: string;
+      slug?: string;
+      // Products only: the shop (cart and orders) and its money settings.
+      enableShop?: boolean;
+      cartSlug?: string;
+      vatRate?: number;
+      shippingFee?: number;
+    } | null
+  >;
   // Keywords visitors searched for most (Payload's search trends).
   popularKeywords?: string[];
   // Payload's floating contact button settings.
@@ -140,6 +151,21 @@ export interface Doc {
   features?: Array<{ text?: string | null }> | null;
   isFeatured?: boolean | null;
   isBestSeller?: boolean | null;
+  // Products with options (type "variable"): each combination is a variant
+  // with its own price; stock 0 = sold out, null = in stock.
+  type?: "simple" | "variable" | null;
+  attributes?: Array<{
+    name?: string | null;
+    values?: Array<{ value?: string | null }> | null;
+  }> | null;
+  variants?: Array<{
+    name?: string | null;
+    options?: Record<string, string> | null;
+    price?: number | null;
+    stock?: number | null;
+    sku?: string | null;
+    image?: MediaRef | null;
+  }> | null;
   // Videos: the link the customer pasted; Payload finds the platform, id and
   // thumbnail when it saves.
   urlOrCode?: string | null;

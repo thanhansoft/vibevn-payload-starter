@@ -32,6 +32,7 @@ const paths = {
   trash: "M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3",
   plus: "M12 5v14M5 12h14",
   play: "M8 5v14l11-7L8 5Z",
+  cart: "M3 4h2l2.4 11h10.8L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
   image: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9.5a1.5 1.5 0 1 1 0-.01",
   quote: "M7 7h4v4c0 3-2 5-4 6m8-10h4v4c0 3-2 5-4 6",
 } as const;

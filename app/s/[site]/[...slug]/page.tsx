@@ -13,7 +13,8 @@ import { PageBlocks } from "@/components/page-blocks";
 import { aboutBlocksFromContent, usableLayout } from "@/lib/blocks";
 import { Icon } from "@/components/icon";
 import { ContactPage } from "@/components/contact-page";
-import { AddToQuote } from "@/components/quote-cart";
+import { BuyBox } from "@/components/buy-box";
+import { CartPage } from "@/components/cart";
 import { ProjectGallery } from "@/components/project-gallery";
 import { Cards, Pager, dateText } from "@/components/sections";
 import { VideoPlayer } from "@/components/video-player";
@@ -23,11 +24,12 @@ import {
   imageUrl,
   loadForm,
   loadSite,
-  oldPriceText,
   priceText,
+  shopOf,
   type SiteData,
 } from "@/lib/data";
 import { RichText, plainText } from "@/lib/vibevn/lexical";
+import { attributesOf, variantsOf } from "@/lib/variants";
 import type { Doc, FindResult } from "@/lib/vibevn/payload-client";
 
 export const revalidate = 60;
@@ -46,6 +48,7 @@ type View =
     }
   | { kind: "contact" }
   | { kind: "quote" }
+  | { kind: "cart" }
   | {
       kind: "page";
       title: string;
@@ -89,6 +92,9 @@ const view = cache(
       return { data, view: { kind: "contact" } };
     if (parts.length === 1 && first === routes.quote)
       return { data, view: { kind: "quote" } };
+    const shop = shopOf(data);
+    if (parts.length === 1 && shop && first === shop.cartSlug)
+      return { data, view: { kind: "cart" } };
 
     const module = Object.keys(collections).find(
       (name) => routes[name] === first,
@@ -203,6 +209,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
         title: data.shell.moduleConfigs?.quote?.label || "Yêu cầu báo giá",
         description: data.content.contactSection.description,
       };
+    case "cart":
+      return {
+        ...base,
+        title: "Giỏ hàng",
+        robots: { index: false, follow: true },
+      };
     case "page":
       return {
         ...base,
@@ -311,6 +323,23 @@ export default async function SubPage({ params }: Params) {
             ? { productsBase: data.routes.products }
             : {})}
         />
+      </PageFrame>
+    );
+  }
+
+  if (v.kind === "cart") {
+    const shop = shopOf(data)!;
+    return (
+      <PageFrame title="Giỏ hàng" trail={[]} siteUrl={siteUrl}>
+        <div className="container page">
+          <CartPage
+            {...(data.routes.products
+              ? { productsBase: data.routes.products }
+              : {})}
+            vatRate={shop.vatRate}
+            shippingFee={shop.shippingFee}
+          />
+        </div>
       </PageFrame>
     );
   }
@@ -431,6 +460,8 @@ export default async function SubPage({ params }: Params) {
       )[v.doc.pricing?.status ?? ""]
     : undefined;
   const quoteHref = data.routes.quote ? `/${data.routes.quote}` : undefined;
+  const thumb =
+    imageUrl(v.doc.image?.sizes?.thumbnail) ?? imageUrl(v.doc.image);
   return (
     <PageFrame title={v.doc.title} trail={[moduleCrumb]} siteUrl={siteUrl}>
       <div className="container page detail-layout">
@@ -463,11 +494,28 @@ export default async function SubPage({ params }: Params) {
             </ul>
           )}
           {product && (
-            <div className="product-buy">
-              <p className="price big">
-                <strong>{priceText(v.doc)}</strong>
-                {oldPriceText(v.doc) && <s>{oldPriceText(v.doc)}</s>}
-              </p>
+            <>
+              <BuyBox
+                product={{
+                  id: v.doc.id,
+                  slug: v.doc.slug,
+                  title: v.doc.title,
+                  priceLabel: priceText(v.doc),
+                  ...(thumb ? { image: thumb } : {}),
+                  ...(typeof v.doc.pricing?.price === "number" &&
+                  v.doc.pricing.price > 0
+                    ? { price: v.doc.pricing.price }
+                    : {}),
+                  ...(typeof v.doc.pricing?.originalPrice === "number"
+                    ? { originalPrice: v.doc.pricing.originalPrice }
+                    : {}),
+                  soldOut: v.doc.pricing?.status === "outstock",
+                }}
+                attributes={attributesOf(v.doc)}
+                variants={variantsOf(v.doc)}
+                shop={!!shopOf(data)}
+                {...(quoteHref ? { quoteHref } : {})}
+              />
               {(status || v.doc.pricing?.badge) && (
                 <p className="product-tags">
                   {status && <span className="tag">{status}</span>}
@@ -483,28 +531,7 @@ export default async function SubPage({ params }: Params) {
                   ))}
                 </ul>
               )}
-              {quoteHref && (
-                <div className="actions">
-                  <AddToQuote
-                    item={{
-                      id: v.doc.id,
-                      title: v.doc.title,
-                      slug: v.doc.slug,
-                      ...((imageUrl(v.doc.image?.sizes?.thumbnail) ??
-                      imageUrl(v.doc.image))
-                        ? {
-                            image: (imageUrl(v.doc.image?.sizes?.thumbnail) ??
-                              imageUrl(v.doc.image))!,
-                          }
-                        : {}),
-                    }}
-                  />
-                  <a className="button ghost" href={quoteHref}>
-                    Yêu cầu báo giá
-                  </a>
-                </div>
-              )}
-            </div>
+            </>
           )}
           {image && (
             <img
