@@ -1,4 +1,8 @@
 {
+  "theme": {
+    "primaryColor": "#0369a1",
+    "secondaryColor": "#0f172a"
+  },
   "announcementText": null,
   "hero": {
     "slides": [
