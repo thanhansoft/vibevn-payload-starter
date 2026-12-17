@@ -77,3 +77,10 @@ export function withOpenGraph(meta: Metadata, name: string): Metadata {
     } as Metadata["openGraph"],
   };
 }
+
+// The layout's "%s | <name>" template only reaches pages below it, not the
+// home page beside it: give the home page its full title.
+export function fullTitle(meta: Metadata, name: string): Metadata {
+  const text = typeof meta.title === "string" ? titleText(meta.title, name) : undefined;
+  return text ? { ...meta, title: { absolute: text } } : meta;
+}

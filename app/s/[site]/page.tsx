@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PageBlocks } from "@/components/page-blocks";
 import { blocksFromContent, usableLayout } from "@/lib/blocks";
 import { loadSite } from "@/lib/data";
-import { pageMeta, siteName, withOpenGraph } from "@/lib/seo";
+import { fullTitle, pageMeta, siteName, withOpenGraph } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -22,7 +22,10 @@ export async function generateMetadata({
     .catch(() => null);
   const name = siteName(data.shell);
   return withOpenGraph(
-    { alternates: { canonical: "/" }, ...pageMeta(page?.meta, name) },
+    fullTitle(
+      { alternates: { canonical: "/" }, ...pageMeta(page?.meta, name) },
+      name,
+    ),
     name,
   );
 }

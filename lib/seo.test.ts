@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { pageMeta, seoTitle, titleText, withOpenGraph } from "./seo";
+import {
+  fullTitle,
+  pageMeta,
+  seoTitle,
+  titleText,
+  withOpenGraph,
+} from "./seo";
 
 describe("seoTitle", () => {
   it("is undefined without a title", () => {
@@ -77,5 +83,20 @@ describe("withOpenGraph", () => {
 
   it("leaves a page without title alone", () => {
     expect(withOpenGraph({}, "A")).toEqual({});
+  });
+});
+
+describe("fullTitle", () => {
+  it("adds the name the layout template would add", () => {
+    expect(fullTitle({ title: "Trang chủ" }, "A").title).toEqual({
+      absolute: "Trang chủ | A",
+    });
+  });
+
+  it("keeps a full title and an empty one", () => {
+    expect(fullTitle({ title: { absolute: "Về A" } }, "A").title).toEqual({
+      absolute: "Về A",
+    });
+    expect(fullTitle({}, "A")).toEqual({});
   });
 });
