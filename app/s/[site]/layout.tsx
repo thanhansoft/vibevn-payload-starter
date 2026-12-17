@@ -41,6 +41,15 @@ export async function generateMetadata({
     description:
       content.hero.slides[0]?.description ||
       content.about.description.slice(0, 160),
+    // Shared links: the home page's text unless a page gives its own.
+    openGraph: {
+      type: "website",
+      siteName: name,
+      title: `${name}${shell.branding.slogan ? ` – ${shell.branding.slogan}` : ""}`,
+      description:
+        content.hero.slides[0]?.description ||
+        content.about.description.slice(0, 160),
+    },
     ...(shell.branding.logoUrl
       ? { icons: { icon: shell.branding.logoUrl } }
       : {}),

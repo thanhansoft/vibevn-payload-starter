@@ -1,10 +1,31 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PageBlocks } from "@/components/page-blocks";
 import { blocksFromContent, usableLayout } from "@/lib/blocks";
 import { loadSite } from "@/lib/data";
+import { pageMeta, siteName, withOpenGraph } from "@/lib/seo";
 
 export const revalidate = 60;
+
+// The home page's own SEO fields (Payload Pages, slug "home") win over the
+// layout's name + slogan and hero text.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ site: string }>;
+}): Promise<Metadata> {
+  const data = await loadSite((await params).site);
+  if (!data) return {};
+  const page = await data.client
+    .getPage("home", data.site.locale)
+    .catch(() => null);
+  const name = siteName(data.shell);
+  return withOpenGraph(
+    { alternates: { canonical: "/" }, ...pageMeta(page?.meta, name) },
+    name,
+  );
+}
 
 // The home page is the business's own blocks on Payload (reordered, added and
 // removed in Payload's admin), or, for sites made before page blocks, the

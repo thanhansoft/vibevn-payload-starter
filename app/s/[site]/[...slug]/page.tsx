@@ -29,6 +29,12 @@ import {
   type SiteData,
 } from "@/lib/data";
 import { RichText, plainText } from "@/lib/vibevn/lexical";
+import {
+  seoDescription,
+  seoTitle,
+  siteName,
+  withOpenGraph,
+} from "@/lib/seo";
 import { attributesOf, variantsOf } from "@/lib/variants";
 import type { Doc, FindResult } from "@/lib/vibevn/payload-client";
 
@@ -44,7 +50,11 @@ const perPage = 9;
 type View =
   | {
       kind: "about";
-      page: { pageContent?: unknown; layout?: unknown } | null;
+      page: {
+        pageContent?: unknown;
+        layout?: unknown;
+        meta?: { title?: string; description?: string };
+      } | null;
     }
   | { kind: "contact" }
   | { kind: "quote" }
@@ -183,19 +193,33 @@ const view = cache(
   },
 );
 
+// Every page also gets og:title / og:description / og:url from its own.
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const meta = await viewMetadata({ params });
+  const { site: host, slug } = await params;
+  const found = await view(host, slug.join("/"));
+  return found ? withOpenGraph(meta, siteName(found.data.shell)) : meta;
+}
+
+async function viewMetadata({ params }: Params): Promise<Metadata> {
   const { site: host, slug } = await params;
   const found = await view(host, slug.join("/"));
   if (!found) return {};
   const { data, view: v } = found;
   const path = `/${slug.join("/")}`;
   const base = { alternates: { canonical: path } };
+  const name = siteName(data.shell);
   switch (v.kind) {
     case "about":
+      // The about page's own SEO fields (Payload Pages) come first.
       return {
         ...base,
-        title: data.content.about.title || "Giới thiệu",
-        description: data.content.about.description.slice(0, 160),
+        title:
+          seoTitle(v.page?.meta?.title, name) ??
+          (data.content.about.title || "Giới thiệu"),
+        description:
+          seoDescription(v.page?.meta) ||
+          data.content.about.description.slice(0, 160),
       };
     case "contact":
       return {
@@ -218,7 +242,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     case "page":
       return {
         ...base,
-        title: v.doc.meta?.title || v.title,
+        title: seoTitle(v.doc.meta?.title, name) ?? v.title,
         description:
           v.doc.meta?.description || plainText(v.doc.pageContent as never),
       };
@@ -235,7 +259,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
         imageUrl(v.doc.image);
       return {
         ...base,
-        title: v.doc.meta?.title || v.doc.title,
+        title: seoTitle(v.doc.meta?.title, name) ?? v.doc.title,
         description:
           v.doc.meta?.description ||
           v.doc.excerpt ||

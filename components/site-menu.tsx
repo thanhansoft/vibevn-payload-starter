@@ -68,6 +68,10 @@ export function SiteMenu({
   const [path, setPath] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const pinned = useRef<number | null>(null);
+  // Closing waits a moment: the pointer crosses the gap between an item
+  // and its submenu (or slips off its edge) without the submenu vanishing.
+  const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(leaveTimer.current), []);
   const menu = useRef<HTMLElement>(null);
   const triggers = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -117,6 +121,7 @@ export function SiteMenu({
             className="nav-item"
             key={index}
             onPointerEnter={(event) => {
+              clearTimeout(leaveTimer.current);
               if (
                 !mobile &&
                 event.pointerType === "mouse" &&
@@ -130,8 +135,12 @@ export function SiteMenu({
                 event.pointerType === "mouse" &&
                 pinned.current === null &&
                 !event.currentTarget.contains(document.activeElement)
-              )
-                setOpen((current) => (current === index ? null : current));
+              ) {
+                clearTimeout(leaveTimer.current);
+                leaveTimer.current = setTimeout(() => {
+                  setOpen((current) => (current === index ? null : current));
+                }, 250);
+              }
             }}
           >
             <div
