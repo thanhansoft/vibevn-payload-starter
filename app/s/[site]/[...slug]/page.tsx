@@ -30,6 +30,7 @@ import {
 } from "@/lib/data";
 import { RichText, plainText } from "@/lib/vibevn/lexical";
 import {
+  imageMeta,
   seoDescription,
   seoTitle,
   siteName,
@@ -53,7 +54,7 @@ type View =
       page: {
         pageContent?: unknown;
         layout?: unknown;
-        meta?: { title?: string; description?: string };
+        meta?: { title?: string; description?: string; image?: unknown };
       } | null;
     }
   | { kind: "contact" }
@@ -64,7 +65,7 @@ type View =
       title: string;
       doc: {
         pageContent?: unknown;
-        meta?: { title?: string; description?: string };
+        meta?: { title?: string; description?: string; image?: unknown };
       };
     }
   | {
@@ -220,6 +221,7 @@ async function viewMetadata({ params }: Params): Promise<Metadata> {
         description:
           seoDescription(v.page?.meta) ||
           data.content.about.description.slice(0, 160),
+        ...imageMeta(v.page?.meta),
       };
     case "contact":
       return {
@@ -245,6 +247,7 @@ async function viewMetadata({ params }: Params): Promise<Metadata> {
         title: seoTitle(v.doc.meta?.title, name) ?? v.title,
         description:
           v.doc.meta?.description || plainText(v.doc.pageContent as never),
+        ...imageMeta(v.doc.meta),
       };
     case "index":
       return {

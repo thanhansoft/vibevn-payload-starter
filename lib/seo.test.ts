@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   fullTitle,
+  imageMeta,
   pageMeta,
   seoTitle,
   titleText,
@@ -98,5 +99,36 @@ describe("fullTitle", () => {
       absolute: "Về A",
     });
     expect(fullTitle({}, "A")).toEqual({});
+  });
+});
+
+describe("meta image", () => {
+  const url = "https://cdn.infocom.vn/t/a.png";
+
+  it("reads a URL or a media document", () => {
+    expect(imageMeta({ image: url })).toEqual({ openGraph: { images: [url] } });
+    expect(imageMeta({ image: { url } })).toEqual({
+      openGraph: { images: [url] },
+    });
+    expect(imageMeta({ image: "" })).toEqual({});
+    expect(imageMeta(null)).toEqual({});
+  });
+
+  it("gives og:image and a large twitter card", () => {
+    const meta = withOpenGraph(
+      pageMeta({ title: "Về A", description: "Mô tả", image: url }, "A"),
+      "A",
+    );
+    expect((meta.openGraph as Record<string, unknown>).images).toEqual([url]);
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "Về A",
+      description: "Mô tả",
+      images: [url],
+    });
+  });
+
+  it("adds no twitter card without a picture", () => {
+    expect(withOpenGraph({ title: "SP" }, "A").twitter).toBeUndefined();
   });
 });

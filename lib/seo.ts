@@ -1,10 +1,14 @@
 // The customer's own SEO fields (Payload "SEO" tab: meta.title,
-// meta.description) win over what the template makes from its text.
+// meta.description, meta.image) win over what the template makes from its
+// text.
 import type { Metadata } from "next";
 
 import type { Shell } from "@/lib/vibevn/payload-client";
 
-type Meta = { title?: string; description?: string } | null | undefined;
+type Meta =
+  | { title?: string; description?: string; image?: unknown }
+  | null
+  | undefined;
 
 // The name the layout's title template adds: "%s | <name>".
 export function siteName(shell: Shell) {
@@ -32,14 +36,32 @@ export function seoDescription(meta: Meta) {
   return meta?.description?.trim() || undefined;
 }
 
-// Title and description of a Payload page from its SEO fields, left out when
-// empty so the layout's (or the caller's) values stay.
+// The SEO tab's "Meta Image": a URL, or a media document with one.
+export function seoImage(meta: Meta): string | undefined {
+  const image = meta?.image;
+  if (typeof image === "string") return image.trim() || undefined;
+  if (image && typeof image === "object" && "url" in image) {
+    const url = (image as { url?: unknown }).url;
+    return typeof url === "string" && url ? url : undefined;
+  }
+  return undefined;
+}
+
+// og:image (and through withOpenGraph twitter:image) from "Meta Image".
+export function imageMeta(meta: Meta): Metadata {
+  const image = seoImage(meta);
+  return image ? { openGraph: { images: [image] } } : {};
+}
+
+// Title, description and picture of a Payload page from its SEO fields, left
+// out when empty so the layout's (or the caller's) values stay.
 export function pageMeta(meta: Meta, name: string): Metadata {
   const title = seoTitle(meta?.title, name);
   const description = seoDescription(meta);
   return {
     ...(title ? { title } : {}),
     ...(description ? { description } : {}),
+    ...imageMeta(meta),
   };
 }
 
@@ -65,6 +87,7 @@ export function withOpenGraph(meta: Metadata, name: string): Metadata {
   const description =
     typeof meta.description === "string" ? meta.description : undefined;
   const url = meta.alternates?.canonical;
+  const images = meta.openGraph?.images;
   return {
     ...meta,
     openGraph: {
@@ -75,6 +98,17 @@ export function withOpenGraph(meta: Metadata, name: string): Metadata {
       ...(name ? { siteName: name } : {}),
       ...meta.openGraph,
     } as Metadata["openGraph"],
+    // A page with a picture shares as a large card on X / Zalo too.
+    ...(images && !meta.twitter
+      ? {
+          twitter: {
+            card: "summary_large_image",
+            title,
+            ...(description ? { description } : {}),
+            images,
+          },
+        }
+      : {}),
   };
 }
 
