@@ -82,27 +82,25 @@ describe("resolveLink", () => {
 describe("navigation", () => {
   const routes = { news: "tin-tuc", services: "dich-vu", contact: "lien-he" };
 
-  it("keeps links this template can open (real Infocom header menu)", () => {
+  it("keeps Payload's header menu as it is, groups without a link", () => {
     const menu = [
+      { title: "Trang chủ", url: "/" },
+      { title: "Bảng giá", url: "/bang-gia" },
+      { title: "Chính sách", url: "/chinh-sach-bao-mat" },
+      { title: "Nhóm", url: "#", children: [{ title: "Video", url: "/video" }] },
+      { title: "Trống", url: "#" },
+    ];
+    const nav = navigation(menu, routes);
+    expect(nav.map((item) => item.url ?? item.title)).toEqual([
       "/",
-      "/gioi-thieu",
-      "/san-pham",
       "/bang-gia",
-      "/tin-tuc",
-      "/dich-vu",
-      "/video",
-      "/lien-he",
-    ].map((url) => ({ title: url, url }));
-    expect(navigation(menu, routes).map((item) => item.url)).toEqual([
-      "/",
-      "/gioi-thieu",
-      "/tin-tuc",
-      "/dich-vu",
-      "/lien-he",
+      "/chinh-sach-bao-mat",
+      "Nhóm",
     ]);
+    expect(nav[3]?.children?.[0]?.url).toBe("/video");
   });
 
-  it("leaves out modules the template has no pages for", () => {
+  it("keeps video, project and pricing links when Payload has those modules", () => {
     const all = {
       ...routes,
       products: "san-pham",
@@ -121,6 +119,9 @@ describe("navigation", () => {
     expect(navigation(menu, all).map((item) => item.url)).toEqual([
       "/",
       "/san-pham",
+      "/video",
+      "/bang-gia",
+      "/du-an",
       "/tin-tuc",
     ]);
   });

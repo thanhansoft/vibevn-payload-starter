@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 
 import { loadSite, shopOf, telHref } from "@/lib/data";
+import { fitMenu } from "@/lib/vibevn/fit-menu";
 
 // Pages are made on the first visit and kept 60 s per site (ISR); VibeVN's
 // webhook refreshes a tenant's pages as soon as the customer publishes.
@@ -102,7 +103,7 @@ export default async function SiteLayout({ children, params }: Props) {
             <Brand branding={brand} />
           </a>
           <div className="desktop-nav">
-            <SiteMenu items={nav} />
+            <SiteMenu items={fitMenu(nav, data.routes, 8)} />
           </div>
           <div className="header-tools">
             <SearchDialog keywords={keywords} />

@@ -15,6 +15,8 @@ import {
   siteRoutes,
   type Site,
 } from "@/lib/vibevn/site";
+import { cleanMenu, menuPolicies } from "@/lib/vibevn/fit-menu";
+import { withIcons } from "@/lib/vibevn/menu-icons";
 
 // The template's own text: vibevn.content.json, stored per business on
 // Payload (custom-data). Payload always returns this exact shape. Key names
@@ -308,6 +310,9 @@ export const shownModules = [
   "services",
   "products",
   "news",
+  "videos",
+  "projects",
+  "pricing",
   "contact",
   "quote",
 ] as const;
@@ -319,27 +324,20 @@ export const policySlugs = [
   "chinh-sach-mua-hang",
   "chinh-sach-doi-tra",
   "chinh-sach-van-chuyen",
+  "privacy-policy",
+  "terms-of-service",
+  "purchase-policy",
+  "return-policy",
+  "shipping-policy",
 ];
 
-// Header links this template can open: home, its modules, the about page.
+// Payload's header menu as it is (the backend decides it), groups and empty
+// items cleaned; a tenant with no menu gets one from its modules.
 export function navigation(
   menu: MenuItem[],
   routes: Record<string, string>,
 ): MenuItem[] {
-  const modules = new Set(
-    shownModules.map((name) => routes[name]).filter(Boolean),
-  );
-  const allowed = (url: string | undefined) => {
-    if (!url) return false;
-    if (/^https?:\/\//i.test(url)) return true;
-    const first = url.replace(/^\/+/, "").split(/[/?#]/)[0] ?? "";
-    return first === "" || first === "gioi-thieu" || modules.has(first);
-  };
-  const keep = (items: MenuItem[]): MenuItem[] =>
-    items
-      .filter((item) => allowed(item.url))
-      .map((item) => ({ ...item, children: keep(item.children ?? []) }));
-  const kept = keep(menu);
+  const kept = cleanMenu(menu);
   if (kept.length > 1) return kept;
   // No usable menu on Payload: one from the modules.
   const labels: Record<string, string> = {
@@ -381,13 +379,16 @@ export const loadSite = cache(
       contact: shell.dictionary?.contact ?? {},
       content: withDefaults(custom?.data),
       routes,
-      nav: navigation(shell.menus?.header ?? [], routes),
-      policies: (pages?.docs ?? [])
-        .filter((page) => hasText(page.pageContent))
-        .map((page) => ({ slug: page.slug, title: page.title }))
-        .sort(
-          (a, b) => policySlugs.indexOf(a.slug) - policySlugs.indexOf(b.slug),
-        ),
+      nav: await withIcons(navigation(shell.menus?.header ?? [], routes)),
+      policies: menuPolicies(
+        shell.menus?.footer,
+        (pages?.docs ?? [])
+          .filter((page) => hasText(page.pageContent))
+          .map((page) => ({ slug: page.slug, title: page.title }))
+          .sort(
+            (a, b) => policySlugs.indexOf(a.slug) - policySlugs.indexOf(b.slug),
+          ),
+      ),
       client,
     };
   },

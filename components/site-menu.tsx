@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { Icon } from "@/components/icon";
 import type { MenuItem } from "@/lib/vibevn/payload-client";
+import { MenuText } from "@/lib/vibevn/menu-label";
 
 function routeOf(url?: string) {
   if (!url?.startsWith("/") || url.startsWith("//")) return;
@@ -36,7 +37,7 @@ function MenuLink({
       aria-current={routeOf(item.url) === path ? "page" : undefined}
       {...(item.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
-      <span>{item.title}</span>
+      <span><MenuText item={item} child={child} /></span>
       {child && <Icon name="arrow" />}
     </a>
   );
