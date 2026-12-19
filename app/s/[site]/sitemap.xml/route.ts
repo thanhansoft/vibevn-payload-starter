@@ -23,11 +23,20 @@ export async function GET(
     { path: "/gioi-thieu" },
   ];
   if (routes.contact) urls.push({ path: `/${routes.contact}` });
+  if (routes.pricing) {
+    // The pricing page answers only once the customer has a table.
+    const tables = await client
+      .find("pricing-tables", { limit: 1, locale: site.locale })
+      .catch(() => null);
+    if (tables?.docs.length) urls.push({ path: `/${routes.pricing}` });
+  }
   for (const page of policies) urls.push({ path: `/${page.slug}` });
   for (const [module, collection] of [
     ["services", "services"],
     ["products", "products"],
     ["news", "news-posts"],
+    ["videos", "videos"],
+    ["projects", "projects"],
   ] as const) {
     const base = routes[module];
     if (!base) continue;

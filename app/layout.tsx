@@ -2,6 +2,7 @@ import { Be_Vietnam_Pro, Open_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "./globals.css";
+import "./vibevn-richtext.css";
 
 const body = Open_Sans({
   subsets: ["latin", "vietnamese"],

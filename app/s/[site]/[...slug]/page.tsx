@@ -30,6 +30,18 @@ import {
 } from "@/lib/data";
 import { RichText, plainText } from "@/lib/vibevn/lexical";
 import {
+  PricingTables,
+  loadPricingTables,
+  pricingCta,
+  pricingLabel,
+  type PricingTable,
+} from "@/components/pricing-tables";
+import {
+  CategoryIntro,
+  ProductSpecifications,
+  richField,
+} from "@/components/rich-sections";
+import {
   imageMeta,
   seoDescription,
   seoTitle,
@@ -60,6 +72,7 @@ type View =
   | { kind: "contact" }
   | { kind: "quote" }
   | { kind: "cart" }
+  | { kind: "pricing"; label: string; cta: string; tables: PricingTable[] }
   | {
       kind: "page";
       title: string;
@@ -101,6 +114,21 @@ const view = cache(
     }
     if (parts.length === 1 && first === routes.contact)
       return { data, view: { kind: "contact" } };
+    if (parts.length === 1 && first === routes.pricing) {
+      // Payload's pricing module: 404 until the customer adds a table.
+      const tables = await loadPricingTables(data);
+      return tables.length
+        ? {
+            data,
+            view: {
+              kind: "pricing",
+              label: pricingLabel(data),
+              cta: pricingCta(data),
+              tables,
+            },
+          }
+        : null;
+    }
     if (parts.length === 1 && first === routes.quote)
       return { data, view: { kind: "quote" } };
     const shop = shopOf(data);
@@ -235,6 +263,8 @@ async function viewMetadata({ params }: Params): Promise<Metadata> {
         title: data.shell.moduleConfigs?.quote?.label || "Yêu cầu báo giá",
         description: data.content.contactSection.description,
       };
+    case "pricing":
+      return { ...base, title: v.label };
     case "cart":
       return {
         ...base,
@@ -371,6 +401,16 @@ export default async function SubPage({ params }: Params) {
     );
   }
 
+  if (v.kind === "pricing") {
+    return (
+      <PageFrame title={v.label} trail={[]} siteUrl={siteUrl}>
+        <div className="container page">
+          <PricingTables tables={v.tables} cta={v.cta} />
+        </div>
+      </PageFrame>
+    );
+  }
+
   if (v.kind === "page")
     return (
       <PageFrame title={v.title} trail={[]} siteUrl={siteUrl}>
@@ -417,6 +457,9 @@ export default async function SubPage({ params }: Params) {
             </p>
           )}
           <Pager base={base} page={v.page} totalPages={v.list.totalPages} />
+          {v.module === "products" && v.page === 1 && (
+            <CategoryIntro value={richField(v.category, "content")} />
+          )}
         </div>
       </PageFrame>
     );
@@ -584,6 +627,11 @@ export default async function SubPage({ params }: Params) {
             </ul>
           )}
           <RichText value={v.doc.content} />
+          {product && (
+            <ProductSpecifications
+              value={richField(v.doc, "specifications")}
+            />
+          )}
           {isProject && <ProjectGallery title={v.doc.title} photos={photos} />}
           {!product && data.routes.contact && (
             <a className="button" href={`/${data.routes.contact}`}>

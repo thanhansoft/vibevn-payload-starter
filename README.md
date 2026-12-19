@@ -14,7 +14,7 @@ Blue Tech 2 dành cho doanh nghiệp tư vấn, công nghệ, kế toán, market
 
 Ảnh minh họa dưới 300 KB mỗi tệp, sử dụng theo [giấy phép Pexels](https://www.pexels.com/license/).
 
-Chuẩn đầy đủ cho freelancer: `docs/partners/vibevn-content.md` (mục 5) và `docs/partners/payload-template-prompt.md`.
+Chuẩn đầy đủ cho freelancer: `docs/partners/vibevn-content.md` (mục 5) và `docs/partners/prompt-lam-mau-trong-repo.md`.
 
 ## Cách chạy một request
 
@@ -36,9 +36,18 @@ Khi khách lưu trong admin, Infocom gửi webhook tới VibeVN. VibeVN gọi `P
 | `lib/vibevn/payload-client.ts` | Đọc API public của Payload: timeout 5 s, giữ bản cũ khi lỗi, tag cache theo tenant |
 | `lib/vibevn/site.ts`           | Tra host ra tenant (qua VibeVN), lấy slug module                                   |
 | `lib/vibevn/lexical.tsx`       | Vẽ rich text (Lexical) thành React, không dùng HTML thô                            |
+| `lib/vibevn/lexical-blocks.tsx` | Khối trong rich text: `mediaContent1Col`…`mediaContent5Col`, `videoEmbed` (CSS: `app/vibevn-richtext.css`) |
+| `components/pricing-tables.tsx` | Trang bảng giá `/<routes.pricing>` (`pricing-tables`); chưa có bảng thì 404       |
+| `components/rich-sections.tsx` | Thông số kỹ thuật của sản phẩm, đoạn giới thiệu danh mục; rỗng thì không vẽ gì     |
 | `app/s/[site]/…`               | Các trang. Đường dẫn giống FE Infocom: `/dich-vu/<slug>`, `/tin-tuc/trang-2`…      |
 | `app/api/contact`              | Form liên hệ → Payload, gọi từ server, kèm IP thật của khách                       |
 | `app/api/vibevn/revalidate`    | VibeVN báo làm mới cache                                                           |
+
+## Rich text dùng chung
+
+`RichText` vẽ mọi field Lexical: đoạn, tiêu đề (h1 hạ thành h2), danh sách, trích dẫn, canh lề, bảng, ảnh có chú thích, link đã kiểm URL, và hai loại khối người viết chèn giữa bài: bố cục 1–5 cột (`mediaContent1Col`…`mediaContent5Col`) và video (`videoEmbed`). Bố cục, khoảng cách giống web Next.js của Infocom; màu ô chữ lấy `--soft`, `--ink` của mẫu. Không chèn HTML thô: mã nhúng video chỉ được dựng lại thành `<iframe>` khi host nằm trong danh sách cho phép.
+
+**`lib/vibevn` chỉ sửa ở đây (starter)**, chạy `npm test`, rồi chép `lib/vibevn/lexical*.tsx`, `app/vibevn-richtext.css`, `components/rich-sections.tsx` sang mọi mẫu trong `D:\Fdola\vibevn-templates` (import CSS một lần trong `app/layout.tsx`, sau `theme.css`). Chi tiết: `docs/partners/payload-blocks-mapping.md`, mục Rich text.
 
 ## Biến môi trường
 

@@ -1,0 +1,374 @@
+/*
+ * Rich text blocks from Payload (lib/vibevn/lexical-blocks.tsx): media and
+ * content columns (.vv-mc), video embeds (.vv-video), tables and captioned
+ * images, and the pricing page (.vv-pricing, components/pricing-tables.tsx).
+ * Same sizes as the Infocom Next.js site. Shared by every template:
+ * edit it in templates/payload-starter, then copy it; theme.css stays as is.
+ */
+
+/* ---- Media + content columns ------------------------------------------- */
+.prose .vv-mc,
+.vv-mc {
+  margin-top: 32px;
+  margin-bottom: 32px;
+  width: 100%;
+  padding: 0;
+}
+.vv-mc .vv-mc__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .vv-mc .vv-mc__grid {
+    grid-template-columns: repeat(var(--vv-mc-cols, 1), minmax(0, 1fr));
+    align-items: stretch;
+    gap: 24px;
+  }
+}
+
+.vv-mc .vv-mc__figure {
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.vv-mc .vv-mc__frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e2e8f0;
+  margin: 0;
+}
+.vv-mc .vv-mc__backdrop {
+  position: absolute;
+  inset: -24px;
+  transform: scale(1.1);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.75;
+  filter: blur(40px);
+  pointer-events: none;
+}
+.vv-mc .vv-mc__shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 8%);
+  pointer-events: none;
+}
+.vv-mc .vv-mc__frame img.vv-mc__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.vv-mc .vv-mc__frame img.vv-mc__img--contain {
+  object-fit: contain;
+}
+.vv-mc .vv-mc__frame img.vv-mc__img--cover {
+  object-fit: cover;
+}
+.vv-mc .vv-mc__figure img.vv-mc__img--natural {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  object-fit: contain;
+}
+.vv-mc .vv-mc__caption {
+  margin: 8px 0 0;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--muted, #64748b);
+}
+
+.vv-mc .vv-mc__text {
+  min-width: 0;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--soft, #f1f5f9);
+  padding: 24px;
+  color: var(--ink, #1e293b);
+}
+@media (min-width: 768px) {
+  .vv-mc .vv-mc__text {
+    padding: 32px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+.vv-mc .vv-mc__text .prose {
+  width: 100%;
+  margin: 0;
+  font-size: 1rem;
+}
+.vv-mc .vv-mc__text .prose > :first-child {
+  margin-top: 0;
+}
+.vv-mc .vv-mc__text .prose > :last-child {
+  margin-bottom: 0;
+}
+/* Some themes put a drop cap on the article's first letter: not in a cell. */
+.vv-mc .vv-mc__text .prose p::first-letter {
+  float: none;
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+/* ---- Video embed ------------------------------------------------------- */
+.prose .vv-video,
+.vv-video {
+  margin: 32px auto;
+  max-width: 56rem;
+  width: 100%;
+  padding: 0;
+}
+.vv-video .vv-video__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f8fafc;
+  width: 100%;
+}
+.vv-video .vv-video__frame--portrait {
+  max-width: 420px;
+  margin-inline: auto;
+}
+.vv-video .vv-video__frame--square {
+  max-width: 560px;
+  margin-inline: auto;
+}
+.vv-video .vv-video__frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+}
+.vv-video .vv-video__caption {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--muted, #64748b);
+}
+
+/* ---- Tables and captioned images in the text --------------------------- */
+.vv-table {
+  overflow-x: auto;
+  margin-block: 24px;
+  max-width: 100%;
+}
+.vv-table table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  overflow: visible;
+  margin: 0;
+}
+.vv-table th,
+.vv-table td {
+  border: 1px solid var(--line, #e2e8f0);
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+.vv-table th {
+  background: var(--soft, #f1f5f9);
+  font-weight: 700;
+}
+.vv-table th > :first-child,
+.vv-table td > :first-child {
+  margin-top: 0;
+}
+.vv-table th > :last-child,
+.vv-table td > :last-child {
+  margin-bottom: 0;
+}
+.vv-figure {
+  margin: 24px 0;
+}
+.vv-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.vv-figure figcaption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted, #64748b);
+}
+
+/* ---- Pricing page (components/pricing-tables.tsx) ---------------------- */
+.vv-pricing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-block: 8px 40px;
+}
+@media (min-width: 768px) {
+  .vv-pricing {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .vv-pricing.vv-pricing--single {
+    grid-template-columns: minmax(0, 56rem);
+    justify-content: center;
+  }
+}
+@media (min-width: 1024px) {
+  .vv-pricing.vv-pricing--wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.vv-pricing .vv-pricing__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: var(--radius, 20px);
+  background: #fff;
+  color: var(--ink, #1e293b);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+}
+.vv-pricing .vv-pricing__card--featured {
+  border-color: var(--primary, #2563eb);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #2563eb) 30%, transparent);
+}
+.vv-pricing .vv-pricing__badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--primary, #2563eb);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.vv-pricing .vv-pricing__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  margin: 0;
+  border-radius: 0;
+}
+.vv-pricing .vv-pricing__head {
+  padding: 24px 24px 12px;
+}
+/* A badge with no picture above it sits over the head: make room. */
+.vv-pricing .vv-pricing__card--tag .vv-pricing__head {
+  padding-top: 56px;
+}
+.vv-pricing .vv-pricing__title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.vv-pricing .vv-pricing__desc {
+  margin-top: 8px;
+  color: var(--muted, #64748b);
+  font-size: 0.95rem;
+}
+.vv-pricing .vv-pricing__desc .prose {
+  margin: 0;
+  font-size: inherit;
+}
+.vv-pricing .vv-pricing__rows {
+  flex: 1;
+  margin: 0 24px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line, #e2e8f0);
+}
+.vv-pricing .vv-pricing__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line, #e2e8f0);
+}
+.vv-pricing .vv-pricing__row::before {
+  content: none;
+}
+.vv-pricing .vv-pricing__item {
+  min-width: 0;
+}
+.vv-pricing .vv-pricing__name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.vv-pricing .vv-pricing__note {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted, #64748b);
+  font-size: 0.8rem;
+}
+.vv-pricing .vv-pricing__price {
+  flex: none;
+  max-width: 50%;
+  text-align: right;
+  color: var(--muted, #64748b);
+  font-size: 0.8rem;
+}
+.vv-pricing .vv-pricing__price strong {
+  color: var(--primary, #2563eb);
+  font-size: 1rem;
+}
+.vv-pricing .vv-pricing__foot {
+  margin: 12px 24px 0;
+  color: var(--muted, #64748b);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+.vv-pricing .vv-pricing__cta {
+  display: block;
+  margin: 20px 24px 24px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--soft, #f1f5f9);
+  color: var(--ink, #1e293b);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+}
+.vv-pricing .vv-pricing__cta:hover,
+.vv-pricing .vv-pricing__card--featured .vv-pricing__cta {
+  background: var(--primary, #2563eb);
+  color: #fff;
+}

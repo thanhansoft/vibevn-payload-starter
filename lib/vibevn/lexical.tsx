@@ -1,7 +1,10 @@
 // Payload stores rich text as Lexical JSON. This draws the nodes a customer
 // can make in the editor as React elements (no raw HTML), and skips the rest.
-import type { ReactNode } from "react";
+// Layout and video blocks live in lexical-blocks.tsx. Edit lib/vibevn only in
+// templates/payload-starter, then copy it to every template.
+import type { CSSProperties, ReactNode } from "react";
 
+import { renderBlock, safeSrc } from "./lexical-blocks";
 import type { Json } from "./payload-client";
 
 type Node = { [key: string]: Json };
@@ -18,6 +21,19 @@ const ITALIC = 2;
 const STRIKE = 4;
 const UNDERLINE = 8;
 const CODE = 16;
+const SUB = 32;
+const SUP = 64;
+
+// Element nodes keep their alignment in `format` (text nodes use bits there).
+function align(node: Node): CSSProperties | undefined {
+  const format = node.format;
+  return format === "center" || format === "right" || format === "justify"
+    ? { textAlign: format }
+    : undefined;
+}
+
+const span = (value: Json | undefined): number | undefined =>
+  typeof value === "number" && value > 1 ? Math.floor(value) : undefined;
 
 function safeHref(value: Json | undefined): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -26,8 +42,16 @@ function safeHref(value: Json | undefined): string | undefined {
 }
 
 function text(node: Node, key: string): ReactNode {
-  let out: ReactNode = typeof node.text === "string" ? node.text : "";
+  const raw = typeof node.text === "string" ? node.text : "";
+  // Soft line breaks (shift+enter) may arrive inside the text itself.
+  let out: ReactNode = raw.includes("\n")
+    ? raw.split("\n").flatMap((line, index) =>
+        index ? [<br key={`${key}n${index}`} />, line] : [line],
+      )
+    : raw;
   const format = typeof node.format === "number" ? node.format : 0;
+  if (format & SUB) out = <sub key={`${key}d`}>{out}</sub>;
+  if (format & SUP) out = <sup key={`${key}p`}>{out}</sup>;
   if (format & CODE) out = <code key={`${key}c`}>{out}</code>;
   if (format & BOLD) out = <strong key={`${key}b`}>{out}</strong>;
   if (format & ITALIC) out = <em key={`${key}i`}>{out}</em>;
@@ -43,7 +67,11 @@ function render(node: Node, key: string): ReactNode {
     case "root":
       return <>{inner()}</>;
     case "paragraph":
-      return children(node).length ? <p key={key}>{inner()}</p> : null;
+      return children(node).length ? (
+        <p key={key} style={align(node)}>
+          {inner()}
+        </p>
+      ) : null;
     case "heading": {
       const tag =
         typeof node.tag === "string" && /^h[1-6]$/.test(node.tag)
@@ -51,7 +79,11 @@ function render(node: Node, key: string): ReactNode {
           : "h2";
       // A page has one h1: the title.
       const Tag = (tag === "h1" ? "h2" : tag) as "h2";
-      return <Tag key={key}>{inner()}</Tag>;
+      return (
+        <Tag key={key} style={align(node)}>
+          {inner()}
+        </Tag>
+      );
     }
     case "list":
       return node.listType === "number" || node.tag === "ol" ? (
@@ -60,9 +92,43 @@ function render(node: Node, key: string): ReactNode {
         <ul key={key}>{inner()}</ul>
       );
     case "listitem":
-      return <li key={key}>{inner()}</li>;
+      return (
+        <li key={key} style={align(node)}>
+          {inner()}
+        </li>
+      );
     case "quote":
-      return <blockquote key={key}>{inner()}</blockquote>;
+      return (
+        <blockquote key={key} style={align(node)}>
+          {inner()}
+        </blockquote>
+      );
+    case "table":
+      return children(node).length ? (
+        <div key={key} className="vv-table" style={{ overflowX: "auto" }}>
+          <table>
+            <tbody>{inner()}</tbody>
+          </table>
+        </div>
+      ) : null;
+    case "tablerow":
+      return <tr key={key}>{inner()}</tr>;
+    case "tablecell": {
+      // headerState: 1 = row header, 2 = column header, 3 = both.
+      const Cell =
+        node.headerState === 1 || node.headerState === 3 ? "th" : "td";
+      return (
+        <Cell
+          key={key}
+          colSpan={span(node.colSpan)}
+          rowSpan={span(node.rowSpan)}
+        >
+          {inner()}
+        </Cell>
+      );
+    }
+    case "block":
+      return renderBlock(node.fields, key, nested);
     case "linebreak":
       return <br key={key} />;
     case "horizontalrule":
@@ -89,21 +155,45 @@ function render(node: Node, key: string): ReactNode {
     }
     case "upload": {
       const value = isNode(node.value) ? node.value : {};
-      const src = safeHref(value.url);
+      const src = safeSrc(value.url);
       if (!src) return null;
+      const fields = isNode(node.fields) ? node.fields : {};
+      const caption =
+        typeof fields.caption === "string" ? fields.caption.trim() : "";
+      const alt = typeof value.alt === "string" ? value.alt : caption;
+      if (!caption)
+        return (
+          <img key={key} src={src} alt={alt} loading="lazy" decoding="async" />
+        );
       return (
-        <img
-          key={key}
-          src={src}
-          alt={typeof value.alt === "string" ? value.alt : ""}
-          loading="lazy"
-        />
+        <figure key={key} className="vv-figure">
+          <img src={src} alt={alt} loading="lazy" decoding="async" />
+          <figcaption>{caption}</figcaption>
+        </figure>
       );
     }
     default:
       // Unknown blocks still show their text.
       return children(node).length ? <span key={key}>{inner()}</span> : null;
   }
+}
+
+// Something to show: text, an image, a table or a block (not empty paragraphs).
+export function hasRichText(value: Json | undefined): boolean {
+  const walk = (node: Json | undefined): boolean => {
+    if (!isNode(node)) return false;
+    if (node.type === "text")
+      return typeof node.text === "string" && node.text.trim() !== "";
+    if (node.type === "block" || node.type === "upload") return true;
+    if (isNode(node.root)) return walk(node.root);
+    return children(node).some(walk);
+  };
+  return walk(value);
+}
+
+// A text column inside a layout block: the same renderer, one level down.
+function nested(value: Json | undefined): ReactNode {
+  return hasRichText(value) ? <RichText value={value} /> : null;
 }
 
 export function RichText({
