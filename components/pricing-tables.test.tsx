@@ -81,8 +81,14 @@ describe("pricing tables", () => {
     expect(out).not.toContain("vv-pricing__rows\"></ul>");
   });
 
-  it("draws nothing without tables", () => {
-    expect(renderToStaticMarkup(<PricingTables tables={[]} />)).toBe("");
+  it("asks for a quote when the site has no table yet", () => {
+    const html = renderToStaticMarkup(<PricingTables tables={[]} cta="/bao-gia" />);
+    expect(html).toContain("vv-pricing-empty");
+    expect(html).toContain("Bảng giá đang được cập nhật");
+    expect(html).toContain('href="/bao-gia"');
+    const english = renderToStaticMarkup(<PricingTables tables={[]} english />);
+    expect(english).toContain("Get a quote");
+    expect(english).toContain('href="/lien-he"');
   });
 
   it("loads tables, label and button target from the site", async () => {

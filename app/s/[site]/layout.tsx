@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 
 import { loadSite, shopOf, telHref } from "@/lib/data";
+import { SiteFooterColumns } from "@/components/site-footer";
 import { fitMenu } from "@/lib/vibevn/fit-menu";
 
 // Pages are made on the first visit and kept 60 s per site (ISR); VibeVN's
@@ -164,64 +165,12 @@ export default async function SiteLayout({ children, params }: Props) {
       />
 
       <footer className="footer">
-        <div className="container footer-grid">
-          <div>
-            {/* The same logo and name as the header, on the dark footer. */}
-            <div className="brand footer-brand">
-              <Brand branding={brand} dark />
-            </div>
-            {contact.companyName || brand.fullName ? (
-              <p className="footer-company">
-                {contact.companyName || brand.fullName}
-              </p>
-            ) : null}
-            {brand.slogan ? <p>{brand.slogan}</p> : null}
-            {contact.taxCode ? <p>MST: {contact.taxCode}</p> : null}
-          </div>
-          {(contact.address ||
-            hotline ||
-            contact.email ||
-            contact.workingHours) && (
-            <div>
-              <h2>Liên hệ</h2>
-              {contact.address ? <p>{contact.address}</p> : null}
-              {hotline ? (
-                <p>
-                  Hotline: <a href={telHref(hotline)}>{hotline}</a>
-                </p>
-              ) : null}
-              {contact.email ? (
-                <p>
-                  Email: <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                </p>
-              ) : null}
-              {contact.workingHours ? (
-                <p>Giờ làm việc: {contact.workingHours}</p>
-              ) : null}
-            </div>
-          )}
-          {(routes.contact || policies.length > 0 || socials.length > 0) && (
-            <div>
-              <h2>Thông tin và chính sách</h2>
-              {routes.contact ? (
-                <p>
-                  <a href={`/${routes.contact}`}>Liên hệ với chúng tôi</a>
-                </p>
-              ) : null}
-              {policies.map((page) => (
-                <p key={page.slug}>
-                  <a href={`/${page.slug}`}>{page.title}</a>
-                </p>
-              ))}
-              {socials.map((link) => (
-                <p key={link.url}>
-                  <a href={link.url} target="_blank" rel="noopener noreferrer">
-                    {link.platform ?? link.url}
-                  </a>
-                </p>
-              ))}
-            </div>
-          )}
+        <div className="container">
+          <SiteFooterColumns
+            data={data}
+            nav={nav}
+            logo={<div className="brand footer-brand"><Brand branding={brand} dark /></div>}
+          />
         </div>
       </footer>
     </div>

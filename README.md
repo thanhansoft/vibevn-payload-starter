@@ -38,6 +38,7 @@ Khi khách lưu trong admin, Infocom gửi webhook tới VibeVN. VibeVN gọi `P
 | `lib/vibevn/lexical.tsx`       | Vẽ rich text (Lexical) thành React, không dùng HTML thô                            |
 | `lib/vibevn/menu-label.tsx`    | Mục menu có `icon` (Lucide) trong Payload: header desktop chỉ hiện icon, mobile/footer hiện chữ |
 | `lib/vibevn/fit-menu.ts`       | Menu do Payload quyết (VibeVN gửi `menus` lúc tạo web): `cleanMenu` (`#` = nhóm), `fitMenu` gom mục thừa vào "Thêm" khi header không đủ chỗ (mobile giữ đủ), `footerMenu` gộp các cột link của menu footer (trống thì lấy menu header), `menuPolicies` lấy cột "Chính sách" của menu footer, thiếu thì lấy trang chính sách có nội dung |
+| `components/site-footer.tsx`   | Cột footer thống nhất mọi mẫu: cột 1 công ty (tên, MST, địa chỉ, hotline, email, giờ làm việc, mạng xã hội — có mới hiện), cột link từ menu footer Payload, 9 chính sách chia 2 cột. Mẫu giữ thẻ `<footer>`, màu, trang trí, dòng cuối và truyền logo |
 | `lib/vibevn/menu-icons.ts`     | `withIcons`: server kiểm tên icon Lucide (cache 1 ngày), tên không có thì bỏ icon để mục hiện chữ |
 | `lib/vibevn/lexical-blocks.tsx` | Khối trong rich text: `mediaContent1Col`…`mediaContent5Col`, `videoEmbed` (CSS: `app/vibevn-richtext.css`) |
 | `components/pricing-tables.tsx` | Trang bảng giá `/<routes.pricing>` (`pricing-tables`); chưa có bảng thì 404       |
@@ -50,7 +51,7 @@ Khi khách lưu trong admin, Infocom gửi webhook tới VibeVN. VibeVN gọi `P
 
 `RichText` vẽ mọi field Lexical: đoạn, tiêu đề (h1 hạ thành h2), danh sách, trích dẫn, canh lề, bảng, ảnh có chú thích, link đã kiểm URL, và hai loại khối người viết chèn giữa bài: bố cục 1–5 cột (`mediaContent1Col`…`mediaContent5Col`) và video (`videoEmbed`). Bố cục, khoảng cách giống web Next.js của Infocom; màu ô chữ lấy `--soft`, `--ink` của mẫu. Không chèn HTML thô: mã nhúng video chỉ được dựng lại thành `<iframe>` khi host nằm trong danh sách cho phép.
 
-**`lib/vibevn` chỉ sửa ở đây (starter)**, chạy `npm test`, rồi chép `lib/vibevn/lexical*.tsx`, `lib/vibevn/fit-menu*.ts`, `lib/vibevn/menu-label*.tsx`, `lib/vibevn/menu-icons*.ts`, `app/vibevn-richtext.css`, `components/rich-sections.tsx` sang mọi mẫu trong `D:\Fdola\vibevn-templates` (import CSS một lần trong `app/layout.tsx`, sau `theme.css`). Chi tiết: `docs/partners/payload-blocks-mapping.md`, mục Rich text.
+**`lib/vibevn` chỉ sửa ở đây (starter)**, chạy `npm test`, rồi chép `lib/vibevn/lexical*.tsx`, `lib/vibevn/fit-menu*.ts`, `lib/vibevn/menu-label*.tsx`, `lib/vibevn/menu-icons*.ts`, `components/site-footer*.tsx`, `components/pricing-tables*.tsx`, `app/vibevn-richtext.css`, `components/rich-sections.tsx` sang mọi mẫu trong `D:\Fdola\vibevn-templates` (import CSS một lần trong `app/layout.tsx`, sau `theme.css`). Chi tiết: `docs/partners/payload-blocks-mapping.md`, mục Rich text.
 
 ## Biến môi trường
 

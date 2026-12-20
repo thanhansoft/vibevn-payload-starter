@@ -115,7 +115,33 @@ export function pricingCta(data: PricingSite): string {
   return page ? `/${page}` : "/lien-he";
 }
 
-function Table({ table, cta }: { table: PricingTable; cta: string }) {
+// Words of the pricing page in the site's language.
+const words = {
+  vi: {
+    contact: "Liên hệ",
+    quote: "Nhận báo giá",
+    emptyTitle: "Bảng giá đang được cập nhật",
+    emptyText:
+      "Giá tuỳ theo nhu cầu và số lượng. Gửi yêu cầu để nhận báo giá phù hợp, chúng tôi phản hồi sớm nhất.",
+  },
+  en: {
+    contact: "Contact us",
+    quote: "Get a quote",
+    emptyTitle: "Our price list is being updated",
+    emptyText:
+      "Prices depend on what you need. Send us a request and we will reply with a quote shortly.",
+  },
+};
+
+function Table({
+  table,
+  cta,
+  text,
+}: {
+  table: PricingTable;
+  cta: string;
+  text: (typeof words)["vi"];
+}) {
   return (
     <article
       className={`vv-pricing__card${table.featured ? " vv-pricing__card--featured" : ""}${table.badge && !table.image ? " vv-pricing__card--tag" : ""}`}
@@ -147,7 +173,7 @@ function Table({ table, cta }: { table: PricingTable; cta: string }) {
                 {row.note && <span className="vv-pricing__note">{row.note}</span>}
               </div>
               <div className="vv-pricing__price">
-                <strong>{row.price || "Liên hệ"}</strong>
+                <strong>{row.price || text.contact}</strong>
                 {row.unit && <span> {row.unit}</span>}
               </div>
             </li>
@@ -156,26 +182,40 @@ function Table({ table, cta }: { table: PricingTable; cta: string }) {
       )}
       {table.note && <p className="vv-pricing__foot">{table.note}</p>}
       <a className="vv-pricing__cta" href={table.ctaLink ?? cta}>
-        {table.ctaText || "Nhận báo giá"}
+        {table.ctaText || text.quote}
       </a>
     </article>
   );
 }
 
+// No table yet: the menu still links here, so the page asks for a quote
+// instead of answering 404 (it stays out of the sitemap and is noindex).
 export function PricingTables({
   tables,
   cta = "/lien-he",
+  english = false,
 }: {
   tables: PricingTable[];
   cta?: string;
+  english?: boolean;
 }) {
-  if (!tables.length) return null;
+  const text = words[english ? "en" : "vi"];
+  if (!tables.length)
+    return (
+      <div className="vv-pricing-empty">
+        <h2 className="vv-pricing-empty__title">{text.emptyTitle}</h2>
+        <p className="vv-pricing-empty__text">{text.emptyText}</p>
+        <a className="vv-pricing__cta" href={cta}>
+          {text.quote}
+        </a>
+      </div>
+    );
   return (
     <div
       className={`vv-pricing${tables.length === 1 ? " vv-pricing--single" : ""}${tables.length >= 3 ? " vv-pricing--wide" : ""}`}
     >
       {tables.map((table) => (
-        <Table key={table.id} table={table} cta={cta} />
+        <Table key={table.id} table={table} cta={cta} text={text} />
       ))}
     </div>
   );

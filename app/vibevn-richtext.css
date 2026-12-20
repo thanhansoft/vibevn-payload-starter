@@ -373,6 +373,38 @@
   color: #fff;
 }
 
+/* Pricing page before the customer adds a table. */
+.vv-pricing-empty {
+  max-width: 40rem;
+  margin: 8px auto 48px;
+  padding: 40px 24px;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--ink, #1e293b);
+  text-align: center;
+}
+.vv-pricing-empty__title {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.vv-pricing-empty__text {
+  margin: 0 auto 24px;
+  max-width: 32rem;
+  color: var(--muted, #64748b);
+  line-height: 1.6;
+}
+.vv-pricing-empty .vv-pricing__cta {
+  display: inline-block;
+  padding: 12px 28px;
+  border-radius: 12px;
+  background: var(--primary, #2563eb);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 /* Menu item with a Lucide icon from Payload: icon only in the desktop header,
    the title everywhere else (lib/vibevn/menu-label.tsx). */
 .vv-menu-icon {
@@ -398,4 +430,97 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Footer columns of every template (components/site-footer.tsx): the
+   company, the footer menu's links, the policy pages in two columns. Colours
+   and fonts come from the template's own footer. */
+.vv-footer {
+  display: grid;
+  gap: 32px 40px;
+  grid-template-columns: 1fr;
+  padding-block: 8px;
+  text-align: left;
+}
+@media (min-width: 640px) {
+  .vv-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vv-footer__policies {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .vv-footer {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 1.8fr);
+  }
+  .vv-footer__policies {
+    grid-column: auto;
+  }
+}
+.vv-footer__col {
+  min-width: 0;
+}
+.vv-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vv-footer__logo {
+  margin-bottom: 16px;
+}
+.vv-footer__name {
+  margin: 0 0 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: none;
+}
+.vv-footer__facts li {
+  margin: 0 0 8px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.vv-footer__label {
+  opacity: 0.75;
+}
+.vv-footer__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px !important;
+}
+/* Theme rules such as `.site .footer h2` were written for other headings:
+   some make these titles huge, white on a light footer or faded. One size,
+   the footer's own text colour; the theme keeps its font and case. */
+.vv-footer .vv-footer__col > h2.vv-footer__title {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: inherit;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  background: none;
+}
+.vv-footer__links li,
+.vv-footer__policies li {
+  margin: 0 0 8px;
+  line-height: 1.45;
+  break-inside: avoid;
+}
+.vv-footer__policies ul {
+  columns: 2;
+  column-gap: 32px;
+}
+@media (max-width: 420px) {
+  .vv-footer__policies ul {
+    columns: 1;
+  }
+}
+.vv-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.vv-footer a:hover {
+  text-decoration: underline;
 }

@@ -15,7 +15,7 @@ import {
   siteRoutes,
   type Site,
 } from "@/lib/vibevn/site";
-import { cleanMenu, menuPolicies } from "@/lib/vibevn/fit-menu";
+import { cleanMenu, menuPolicies, policyPaths } from "@/lib/vibevn/fit-menu";
 import { withIcons } from "@/lib/vibevn/menu-icons";
 
 // The template's own text: vibevn.content.json, stored per business on
@@ -318,18 +318,7 @@ export const shownModules = [
 ] as const;
 
 // Policy pages Payload can hold; shown in the footer when they have text.
-export const policySlugs = [
-  "chinh-sach-bao-mat",
-  "dieu-khoan-dich-vu",
-  "chinh-sach-mua-hang",
-  "chinh-sach-doi-tra",
-  "chinh-sach-van-chuyen",
-  "privacy-policy",
-  "terms-of-service",
-  "purchase-policy",
-  "return-policy",
-  "shipping-policy",
-];
+export const policySlugs = policyPaths;
 
 // Payload's header menu as it is (the backend decides it), groups and empty
 // items cleaned; a tenant with no menu gets one from its modules.

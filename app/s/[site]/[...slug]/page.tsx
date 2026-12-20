@@ -72,7 +72,7 @@ type View =
   | { kind: "contact" }
   | { kind: "quote" }
   | { kind: "cart" }
-  | { kind: "pricing"; label: string; cta: string; tables: PricingTable[] }
+  | { kind: "pricing"; label: string; cta: string; english: boolean; tables: PricingTable[] }
   | {
       kind: "page";
       title: string;
@@ -115,19 +115,19 @@ const view = cache(
     if (parts.length === 1 && first === routes.contact)
       return { data, view: { kind: "contact" } };
     if (parts.length === 1 && first === routes.pricing) {
-      // Payload's pricing module: 404 until the customer adds a table.
+      // Payload's pricing module. No table yet: the page asks for a quote
+      // (the menu links here), noindex and out of the sitemap.
       const tables = await loadPricingTables(data);
-      return tables.length
-        ? {
-            data,
-            view: {
-              kind: "pricing",
-              label: pricingLabel(data),
-              cta: pricingCta(data),
-              tables,
-            },
-          }
-        : null;
+      return {
+        data,
+        view: {
+          kind: "pricing",
+          label: pricingLabel(data),
+          cta: pricingCta(data),
+          english: site.locale === "en",
+          tables,
+        },
+      };
     }
     if (parts.length === 1 && first === routes.quote)
       return { data, view: { kind: "quote" } };
@@ -264,7 +264,11 @@ async function viewMetadata({ params }: Params): Promise<Metadata> {
         description: data.content.contactSection.description,
       };
     case "pricing":
-      return { ...base, title: v.label };
+      return {
+        ...base,
+        title: v.label,
+        ...(v.tables.length ? {} : { robots: { index: false, follow: true } }),
+      };
     case "cart":
       return {
         ...base,
@@ -405,7 +409,7 @@ export default async function SubPage({ params }: Params) {
     return (
       <PageFrame title={v.label} trail={[]} siteUrl={siteUrl}>
         <div className="container page">
-          <PricingTables tables={v.tables} cta={v.cta} />
+          <PricingTables tables={v.tables} cta={v.cta} english={v.english} />
         </div>
       </PageFrame>
     );

@@ -78,17 +78,26 @@ export function cleanMenu(items: MenuItem[] | undefined): MenuItem[] {
   });
 }
 
-// Policy pages (Bộ Công Thương registration), Vietnamese and English slugs.
+// Policy pages (Bộ Công Thương registration) in the footer's order, the
+// owner's nine: Vietnamese slugs, then the English ones.
 export const policyPaths = [
-  "chinh-sach-bao-mat",
+  "chinh-sach-gia",
+  "chinh-sach-giai-quyet-khieu-nai",
+  "chinh-sach-ho-tro-khach-hang",
   "dieu-khoan-dich-vu",
-  "chinh-sach-mua-hang",
+  "chinh-sach-bao-mat",
+  "chinh-sach-bao-hanh",
   "chinh-sach-doi-tra",
+  "chinh-sach-mua-hang",
   "chinh-sach-van-chuyen",
-  "privacy-policy",
+  "pricing-policy",
+  "complaints-policy",
+  "customer-support-policy",
   "terms-of-service",
-  "purchase-policy",
+  "privacy-policy",
+  "warranty-policy",
   "return-policy",
+  "purchase-policy",
   "shipping-policy",
 ];
 
@@ -119,6 +128,19 @@ export function footerMenu(
     .filter((item) => item.url)
     .map(({ children: _children, ...item }) => item);
   return links.length ? links : header;
+}
+
+// The title of the footer's link column: the first column of Payload's
+// footer menu that is not the policy column.
+export function footerTitle(footer: MenuItem[] | undefined): string | undefined {
+  return cleanMenu(footer).find(
+    (item) => !item.url && item.children?.length && !isPolicyGroup(item),
+  )?.title;
+}
+
+// The policy column's title in the footer menu.
+export function policyTitle(footer: MenuItem[] | undefined): string | undefined {
+  return cleanMenu(footer).find(isPolicyGroup)?.title;
 }
 
 // The footer's policy column: the footer menu's policy group when it has
