@@ -475,8 +475,16 @@
   line-height: 1.4;
   text-transform: none;
 }
+/* The short text under the logo (Payload's footer description). */
+.vv-footer p.vv-footer__blurb {
+  margin: 4px 0 14px;
+  line-height: 1.6;
+  opacity: 0.85;
+}
 .vv-footer__facts li {
   margin: 0 0 8px;
+  /* Payload's working hours may span lines ("Mon–Sat …\nSun: closed"). */
+  white-space: pre-line;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

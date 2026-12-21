@@ -2,6 +2,7 @@ import { DynamicForm } from "@/components/dynamic-form";
 import { Icon } from "@/components/icon";
 import { SelectedProducts } from "@/components/quote-cart";
 import { telHref, type FormConfig } from "@/lib/data";
+import { phoneNumbers } from "@/lib/vibevn/contact-facts";
 import type { ContactInfo } from "@/lib/vibevn/payload-client";
 
 // Contact details (each with its icon; hotline and email open the phone and
@@ -20,7 +21,8 @@ export function ContactPage({
   kind: "contact" | "quote";
   productsBase?: string;
 }) {
-  const phone = contact.hotline || contact.phone;
+  // Hotline first, then a second number when Payload has a different one.
+  const phones = phoneNumbers(contact);
   const mapQuery =
     kind === "contact" && contact.address?.trim()
       ? encodeURIComponent(contact.address.trim())
@@ -29,8 +31,9 @@ export function ContactPage({
     {
       label: "Hotline",
       icon: "phone",
-      value: phone,
-      href: phone ? telHref(phone) : undefined,
+      value: phones[0],
+      href: phones[0] ? telHref(phones[0]) : undefined,
+      more: phones.slice(1),
     },
     {
       label: "Email",
@@ -61,6 +64,12 @@ export function ContactPage({
                     ) : (
                       channel.value
                     )}
+                    {"more" in channel &&
+                      channel.more?.map((phone) => (
+                        <a key={phone} className="contact-channel-more" href={telHref(phone)}>
+                          {phone}
+                        </a>
+                      ))}
                   </dd>
                 </div>
               </div>

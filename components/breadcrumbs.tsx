@@ -1,4 +1,5 @@
 import { Icon } from "@/components/icon";
+import { here, t } from "@/lib/vibevn/request-language";
 
 // One breadcrumb trail for every sub page (same look everywhere), with the
 // matching schema.org BreadcrumbList for search engines.
@@ -15,7 +16,8 @@ export function Breadcrumbs({
   items: Crumb[];
   siteUrl: string;
 }) {
-  const trail: Crumb[] = [{ label: "Trang chủ", href: "/" }, ...items];
+  const text = t();
+  const trail: Crumb[] = [{ label: text.home, href: here("/") }, ...items];
   const schema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -27,7 +29,7 @@ export function Breadcrumbs({
     })),
   };
   return (
-    <nav className="breadcrumbs" aria-label="Đường dẫn trang">
+    <nav className="breadcrumbs" aria-label={text.breadcrumbs}>
       <ol role="list">
         {trail.map((crumb, index) => (
           <li key={`${index}-${crumb.label}`}>

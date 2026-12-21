@@ -27,6 +27,9 @@ export interface TenantLookup {
   supportedLocales?: string[];
   // Module -> its URL slug, enabled modules only: { news: "tin-tuc", ... }.
   routes?: Record<string, string>;
+  // The same per language: { vi: { products: "san-pham" }, ko: { products:
+  // "products" } }. A language without its own roots has the default's.
+  routesByLocale?: Record<string, Record<string, string>>;
   disabledRoutes?: string[];
   externalFrontendUrl?: string | null;
 }
@@ -79,7 +82,12 @@ export interface Shell {
     secondaryColor?: string;
     tertiaryColor?: string;
   };
+  // Payload's "Bố cục Chân trang (Footer Builder)": footerBrand holds
+  // "Đoạn mô tả ngắn" (description).
+  footerLayout?: Array<{ blockType?: string; description?: string | null }> | null;
   footerData: {
+    // The short text under the footer logo, translated per language.
+    description?: string | null;
     socialLinks?: Array<{ platform?: string; url?: string }>;
   } | null;
   menus: {

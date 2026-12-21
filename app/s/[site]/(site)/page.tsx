@@ -5,6 +5,11 @@ import { PageBlocks } from "@/components/page-blocks";
 import { blocksFromContent, usableLayout } from "@/lib/blocks";
 import { loadSite } from "@/lib/data";
 import { fullTitle, pageMeta, siteName, withOpenGraph } from "@/lib/seo";
+import { languageAlternates } from "@/lib/alternates";
+import { prefixOf } from "@/lib/vibevn/locale";
+import SubPage, {
+  generateMetadata as subPageMetadata,
+} from "./[...slug]/page";
 
 export const revalidate = 60;
 
@@ -15,15 +20,27 @@ export async function generateMetadata({
 }: {
   params: Promise<{ site: string }>;
 }): Promise<Metadata> {
-  const data = await loadSite((await params).site);
+  const { site: host } = await params;
+  const data = await loadSite(host);
   if (!data) return {};
+  // "/tv" (looks like a language, is not one of this site's): a page.
+  if (data.extra)
+    return subPageMetadata({
+      params: Promise.resolve({ site: host, slug: [] }),
+    });
+  const homes = Object.fromEntries(
+    data.site.locales.map((code) => [
+      code,
+      prefixOf(code, data.site.defaultLocale) || "/",
+    ]),
+  );
   const page = await data.client
     .getPage("home", data.site.locale)
     .catch(() => null);
   const name = siteName(data.shell);
   return withOpenGraph(
     fullTitle(
-      { alternates: { canonical: "/" }, ...pageMeta(page?.meta, name) },
+      { alternates: languageAlternates(data, data.site.prefix || "/", homes), ...pageMeta(page?.meta, name) },
       name,
     ),
     name,
@@ -38,8 +55,11 @@ export default async function Home({
 }: {
   params: Promise<{ site: string }>;
 }) {
-  const data = await loadSite((await params).site);
+  const { site: host } = await params;
+  const data = await loadSite(host);
   if (!data) notFound();
+  if (data.extra)
+    return SubPage({ params: Promise.resolve({ site: host, slug: [] }) });
   const page = await data.client
     .getPage("home", data.site.locale)
     .catch(() => null);

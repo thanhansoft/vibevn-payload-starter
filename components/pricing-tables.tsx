@@ -5,6 +5,7 @@
 import type { Json } from "@/lib/vibevn/payload-client";
 import { RichText, hasRichText } from "@/lib/vibevn/lexical";
 import { safeSrc } from "@/lib/vibevn/lexical-blocks";
+import { wordsFor } from "@/lib/vibevn/words";
 
 export interface PricingRow {
   name: string;
@@ -106,7 +107,10 @@ export async function loadPricingTables(
 }
 
 export function pricingLabel(data: PricingSite): string {
-  return data.shell.moduleConfigs?.pricing?.label?.trim() || "Bảng giá";
+  return (
+    data.shell.moduleConfigs?.pricing?.label?.trim() ||
+    wordsFor(data.site.locale).pricing
+  );
 }
 
 // Where a table's button goes when the customer left the link empty.
@@ -115,8 +119,19 @@ export function pricingCta(data: PricingSite): string {
   return page ? `/${page}` : "/lien-he";
 }
 
-// Words of the pricing page in the site's language.
-const words = {
+// Words of the pricing page in the site's language (English for a language
+// with no table here).
+const words: Record<
+  string,
+  { contact: string; quote: string; emptyTitle: string; emptyText: string }
+> = {
+  ko: {
+    contact: "문의하기",
+    quote: "견적 받기",
+    emptyTitle: "가격표를 준비하고 있습니다",
+    emptyText:
+      "가격은 필요와 수량에 따라 달라집니다. 요청을 보내 주시면 맞춤 견적을 빠르게 안내해 드립니다.",
+  },
   vi: {
     contact: "Liên hệ",
     quote: "Nhận báo giá",
@@ -194,12 +209,16 @@ export function PricingTables({
   tables,
   cta = "/lien-he",
   english = false,
+  locale,
 }: {
   tables: PricingTable[];
   cta?: string;
   english?: boolean;
+  // The language being viewed; `english` is the older switch.
+  locale?: string;
 }) {
-  const text = words[english ? "en" : "vi"];
+  const text =
+    words[locale ?? (english ? "en" : "vi")] ?? words.en!;
   if (!tables.length)
     return (
       <div className="vv-pricing-empty">

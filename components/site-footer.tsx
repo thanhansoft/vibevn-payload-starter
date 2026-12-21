@@ -15,30 +15,8 @@ import {
   footerTitle,
   policyTitle,
 } from "@/lib/vibevn/fit-menu";
+import { footerBlurb, phoneNumbers } from "@/lib/vibevn/contact-facts";
 import type { MenuItem } from "@/lib/vibevn/payload-client";
-
-const words = {
-  vi: {
-    tax: "Mã số thuế",
-    address: "Địa chỉ",
-    hotline: "Hotline",
-    email: "Email",
-    hours: "Giờ làm việc",
-    links: "Liên kết nhanh",
-    policies: "Chính sách",
-    social: "Mạng xã hội",
-  },
-  en: {
-    tax: "Tax ID",
-    address: "Address",
-    hotline: "Phone",
-    email: "Email",
-    hours: "Opening hours",
-    links: "Quick links",
-    policies: "Policies",
-    social: "Social media",
-  },
-};
 
 const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
@@ -46,28 +24,40 @@ export function SiteFooterColumns({
   data,
   nav,
   logo,
-  english = false,
 }: {
   data: SiteData;
   // The header menu: the link column falls back to it.
   nav: MenuItem[];
   // The template's logo, drawn above the company's name.
   logo?: ReactNode;
-  english?: boolean;
 }) {
-  const text = words[english ? "en" : "vi"];
-  const { contact, shell, policies } = data;
+  // Labels in the language being viewed; site links get its prefix.
+  const { contact, shell, policies, link } = data;
+  const text = {
+    tax: data.text.tax,
+    address: data.text.address,
+    hotline: data.text.hotline,
+    email: data.text.email,
+    hours: data.text.hours,
+    links: data.text.quickLinks,
+    policies: data.text.policies,
+    social: data.text.social,
+  };
   const footer = shell.menus?.footer;
   const name =
     contact.companyName?.trim() ||
     shell.branding?.fullName?.trim() ||
     shell.branding?.shortName?.trim();
-  const hotline = (contact.hotline || contact.phone)?.trim();
+  // Hotline first, then a second number when Payload has a different one.
+  const phones = phoneNumbers(contact);
+  const blurb = footerBlurb(shell, data.site.locale === data.site.defaultLocale);
   const socials = (shell.footerData?.socialLinks ?? []).filter(
     (link): link is { platform?: string; url: string } =>
       typeof link.url === "string" && link.url.startsWith("https://"),
   );
-  const links = footerMenu(footer, nav).filter((item) => item.url);
+  const links = footerMenu(footer, nav)
+    .filter((item) => item.url)
+    .map((item) => ({ ...item, url: link(item.url!) }));
   const facts: Array<[string, ReactNode]> = [
     ...(contact.taxCode?.trim()
       ? ([[text.tax, contact.taxCode.trim()]] as Array<[string, ReactNode]>)
@@ -75,10 +65,18 @@ export function SiteFooterColumns({
     ...(contact.address?.trim()
       ? ([[text.address, contact.address.trim()]] as Array<[string, ReactNode]>)
       : []),
-    ...(hotline
-      ? ([[text.hotline, <a href={tel(hotline)}>{hotline}</a>]] as Array<
-          [string, ReactNode]
-        >)
+    ...(phones.length
+      ? ([
+          [
+            text.hotline,
+            phones.map((phone, index) => (
+              <span key={phone}>
+                {index > 0 ? " – " : null}
+                <a href={tel(phone)}>{phone}</a>
+              </span>
+            )),
+          ],
+        ] as Array<[string, ReactNode]>)
       : []),
     ...(contact.email?.trim()
       ? ([
@@ -99,6 +97,7 @@ export function SiteFooterColumns({
       <div className="vv-footer__col vv-footer__company">
         {logo ? <div className="vv-footer__logo">{logo}</div> : null}
         {name ? <p className="vv-footer__name">{name}</p> : null}
+        {blurb ? <p className="vv-footer__blurb">{blurb}</p> : null}
         {facts.length > 0 && (
           <ul className="vv-footer__facts">
             {facts.map(([label, value]) => (
@@ -155,7 +154,7 @@ export function SiteFooterColumns({
           <ul>
             {policies.map((page) => (
               <li key={page.slug}>
-                <a href={`/${page.slug}`}>{page.title}</a>
+                <a href={link(`/${page.slug}`)}>{page.title}</a>
               </li>
             ))}
           </ul>

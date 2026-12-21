@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache, type ReactNode } from "react";
 
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
@@ -23,7 +23,9 @@ import {
   hasText,
   imageUrl,
   loadForm,
+  docIn,
   loadSite,
+  slugIn,
   priceText,
   shopOf,
   type SiteData,
@@ -49,6 +51,8 @@ import {
   withOpenGraph,
 } from "@/lib/seo";
 import { attributesOf, variantsOf } from "@/lib/variants";
+import { languageAlternates } from "@/lib/alternates";
+import { prefixOf, withPrefix } from "@/lib/vibevn/locale";
 import type { Doc, FindResult } from "@/lib/vibevn/payload-client";
 
 export const revalidate = 60;
@@ -72,7 +76,7 @@ type View =
   | { kind: "contact" }
   | { kind: "quote" }
   | { kind: "cart" }
-  | { kind: "pricing"; label: string; cta: string; english: boolean; tables: PricingTable[] }
+  | { kind: "pricing"; label: string; cta: string; locale: string; tables: PricingTable[] }
   | {
       kind: "page";
       title: string;
@@ -92,151 +96,300 @@ type View =
     }
   | { kind: "detail"; module: string; base: string; label: string; doc: Doc };
 
+type Found = { data: SiteData; view: View } | { redirect: string } | null;
+
+const decoded = (segment: string) => {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+};
+
+// The page's path below the language prefix, as segments: what the URL had
+// after /<lang>, with a segment the middleware took for a language the site
+// does not have put back in front.
+function partsOf(data: SiteData, path: string) {
+  return [
+    ...(data.extra ? [data.extra] : []),
+    ...path.split("/").filter(Boolean).map(decoded),
+  ];
+}
+
+// A document of a module or category by its slug in the language being
+// viewed. A language other than the default may not have its own slug yet
+// (Payload then gives the default's): the default language's slug finds the
+// document too, and `moved` says when this language has another one.
+async function findBySlug(
+  data: SiteData,
+  collection: string,
+  slug: string,
+): Promise<{ doc: Doc; moved?: string } | null> {
+  const { client, site } = data;
+  const found = await client.find(collection, {
+    where: { slug: { equals: slug } },
+    limit: 1,
+    locale: site.locale,
+  });
+  const doc = found?.docs[0];
+  if (doc) return { doc };
+  if (site.locale === site.defaultLocale) return null;
+  const other = await slugIn(
+    client,
+    collection,
+    slug,
+    site.defaultLocale,
+    site.locale,
+  );
+  if (!other) return null;
+  return other.slug && other.slug !== slug
+    ? { doc: other, moved: other.slug }
+    : { doc: other };
+}
+
 // Same paths as Infocom's own frontend: /<module>, /<module>/trang-2,
-// /<module>/<item>, and for news /<module>/<category>.
-const view = cache(
-  async (
-    host: string,
-    path: string,
-  ): Promise<{ data: SiteData; view: View } | null> => {
-    const data = await loadSite(host);
-    if (!data) return null;
-    const { routes, client, site } = data;
-    const parts = path.split("/").filter(Boolean);
-    const [first, ...rest] = parts;
-    if (!first) return null;
-    if (parts.length === 1 && first === "gioi-thieu") {
-      // The customer may write a longer about page in Payload (Pages).
-      const page = await client
-        .getPage("gioi-thieu", site.locale)
-        .catch(() => null);
-      return { data, view: { kind: "about", page } };
+// /<module>/<item>, and for news /<module>/<category>; in another language
+// /<lang>/<its module root>/<its slug>.
+async function resolve(data: SiteData, parts: string[]): Promise<Found> {
+  const { segments, routes, client, site } = data;
+  const [first, ...rest] = parts;
+  if (!first) return null;
+  if (parts.length === 1 && first === segments.about) {
+    const page = await client
+      .getPage(segments.about!, site.locale)
+      .catch(() => null);
+    return { data, view: { kind: "about", page } };
+  }
+  if (parts.length === 1 && first === segments.contact)
+    return { data, view: { kind: "contact" } };
+  if (parts.length === 1 && first === segments.pricing) {
+    // Payload's pricing module. No table yet: the page asks for a quote
+    // (the menu links here), noindex and out of the sitemap.
+    const tables = await loadPricingTables(data);
+    return {
+      data,
+      view: {
+        kind: "pricing",
+        label: pricingLabel(data),
+        cta: pricingCta(data),
+        locale: site.locale,
+        tables,
+      },
+    };
+  }
+  if (parts.length === 1 && first === segments.quote)
+    return { data, view: { kind: "quote" } };
+  const shop = shopOf(data);
+  if (parts.length === 1 && shop && first === shop.cartSlug)
+    return { data, view: { kind: "cart" } };
+
+  const module = Object.keys(collections).find(
+    (name) => segments[name] === first,
+  );
+  if (module) {
+    const spec = collections[module]!;
+    const base = routes[module]!;
+    const label =
+      data.shell.moduleConfigs?.[module]?.label ||
+      (data.text as unknown as Record<string, string>)[module] ||
+      spec.label;
+    let page = 1;
+    const last = rest.at(-1);
+    const paged = last?.match(/^(?:trang|page)-(\d+)$/i);
+    if (paged) {
+      page = Number(paged[1]);
+      rest.pop();
+      if (page < 1 || page > 500) return null;
     }
-    if (parts.length === 1 && first === routes.contact)
-      return { data, view: { kind: "contact" } };
-    if (parts.length === 1 && first === routes.pricing) {
-      // Payload's pricing module. No table yet: the page asks for a quote
-      // (the menu links here), noindex and out of the sitemap.
-      const tables = await loadPricingTables(data);
+    if (rest.length === 0) {
+      const list = await client.find(spec.collection, {
+        sort: spec.sort,
+        limit: perPage,
+        page,
+        locale: site.locale,
+      });
+      if (!list || (page > 1 && page > list.totalPages)) return null;
       return {
         data,
-        view: {
-          kind: "pricing",
-          label: pricingLabel(data),
-          cta: pricingCta(data),
-          english: site.locale === "en",
-          tables,
-        },
+        view: { kind: "index", module, base, label, list, page },
       };
     }
-    if (parts.length === 1 && first === routes.quote)
-      return { data, view: { kind: "quote" } };
-    const shop = shopOf(data);
-    if (parts.length === 1 && shop && first === shop.cartSlug)
-      return { data, view: { kind: "cart" } };
-
-    const module = Object.keys(collections).find(
-      (name) => routes[name] === first,
-    );
-    if (module) {
-      const spec = collections[module]!;
-      const label = data.shell.moduleConfigs?.[module]?.label || spec.label;
-      let page = 1;
-      const last = rest.at(-1);
-      const paged = last?.match(/^(?:trang|page)-(\d+)$/i);
-      if (paged) {
-        page = Number(paged[1]);
-        rest.pop();
-        if (page < 1 || page > 500) return null;
-      }
-      if (rest.length === 0) {
+    if (rest.length !== 1) return null;
+    const slug = rest[0]!;
+    const item = paged ? null : await findBySlug(data, spec.collection, slug);
+    if (item?.moved) return { redirect: `/${base}/${item.moved}` };
+    if (item)
+      return {
+        data,
+        view: { kind: "detail", module, base, label, doc: item.doc },
+      };
+    if (spec.categories) {
+      const found = await findBySlug(data, spec.categories, slug);
+      if (found?.moved)
+        return {
+          redirect: `/${base}/${found.moved}${page > 1 ? `/trang-${page}` : ""}`,
+        };
+      const category = found?.doc;
+      if (category) {
         const list = await client.find(spec.collection, {
+          where: { category: { in: [category.id] } },
           sort: spec.sort,
           limit: perPage,
           page,
           locale: site.locale,
         });
-        if (!list || (page > 1 && page > list.totalPages)) return null;
-        return {
-          data,
-          view: { kind: "index", module, base: first, label, list, page },
-        };
+        if (list)
+          return {
+            data,
+            view: {
+              kind: "index",
+              module,
+              base,
+              label,
+              list,
+              page,
+              category,
+            },
+          };
       }
-      if (rest.length !== 1) return null;
-      // "/tin-tuc/<category>/trang-2" is a category page; never an item.
-      const slug = rest[0]!;
-      const found = await client.find(spec.collection, {
-        where: { slug: { equals: slug } },
-        limit: 1,
-        locale: site.locale,
-      });
-      const doc = found?.docs[0];
-      if (doc && !paged)
-        return {
-          data,
-          view: { kind: "detail", module, base: first, label, doc },
-        };
-      if (spec.categories) {
-        const categories = await client.find(spec.categories, {
-          where: { slug: { equals: slug } },
-          limit: 1,
-          locale: site.locale,
-        });
-        const category = categories?.docs[0];
-        if (category) {
-          const list = await client.find(spec.collection, {
-            where: { category: { in: [category.id] } },
-            sort: spec.sort,
-            limit: perPage,
-            page,
-            locale: site.locale,
-          });
-          if (list)
-            return {
-              data,
-              view: {
-                kind: "index",
-                module,
-                base: first,
-                label,
-                list,
-                page,
-                category,
-              },
-            };
-        }
-      }
-      return null;
-    }
-
-    // Other pages of the tenant (policies…) when they have rich text.
-    if (parts.length === 1) {
-      const page = await client.getPage(first, site.locale);
-      if (page?.pageContent && plainText(page.pageContent as never, 20))
-        return {
-          data,
-          view: { kind: "page", title: page.meta?.title || first, doc: page },
-        };
     }
     return null;
-  },
-);
+  }
+
+  // Another language's module root after this language's prefix
+  // (/ko/san-pham/x): sent to this language's root when the page is there.
+  if (site.locale !== site.defaultLocale) {
+    const other = data.moduleOf(first);
+    const root = other ? segments[other] : undefined;
+    if (root && root !== first) {
+      const moved = [root, ...rest];
+      const found = await resolve(data, moved);
+      if (found)
+        return {
+          redirect:
+            "redirect" in found ? found.redirect : `/${moved.join("/")}`,
+        };
+      return null;
+    }
+  }
+
+  if (parts.length === 1) {
+    const page = await client.getPage(first, site.locale);
+    if (page?.pageContent && plainText(page.pageContent as never, 20))
+      return {
+        data,
+        view: { kind: "page", title: page.meta?.title || first, doc: page },
+      };
+  }
+  return null;
+}
+
+const view = cache(async (host: string, path: string): Promise<Found> => {
+  const data = await loadSite(host);
+  if (!data) return null;
+  return resolve(data, partsOf(data, path));
+});
+
+// Loads the page, or answers with the permanent redirect / 404.
+async function viewOrStop(host: string, path: string) {
+  const found = await view(host, path);
+  if (found && "redirect" in found) {
+    const data = await loadSite(host);
+    permanentRedirect(withPrefix(data?.site.prefix ?? "", found.redirect));
+  }
+  return found;
+}
+
+// This page's address in every language of the site (hreflang, the
+// language menu): the module's root and the item's slug in each.
+async function alternatePaths(
+  data: SiteData,
+  v: View,
+  parts: string[],
+): Promise<Record<string, string> | undefined> {
+  const { site, client } = data;
+  if (site.locales.length < 2) return undefined;
+  const entries = await Promise.all(
+    site.locales.map(async (locale) => {
+      const segments = data.segmentsByLocale[locale] ?? data.segments;
+      const prefix = prefixOf(locale, site.defaultLocale);
+      const at = (...path: Array<string | undefined>) =>
+        withPrefix(prefix, `/${path.filter(Boolean).join("/")}`);
+      const docSlug = async (collection: string, doc: Doc) =>
+        locale === site.locale
+          ? doc.slug
+          : ((await docIn(client, collection, doc.id, locale))?.slug ??
+            doc.slug);
+      let path: string;
+      switch (v.kind) {
+        case "about":
+        case "contact":
+        case "quote":
+        case "pricing":
+          path = at(segments[v.kind]);
+          break;
+        case "cart":
+          path = at(parts[0]);
+          break;
+        case "page": {
+          const doc = await slugIn(
+            client,
+            "pages",
+            parts[0]!,
+            site.locale,
+            locale,
+          );
+          path = at(doc?.slug ?? parts[0]);
+          break;
+        }
+        case "index": {
+          const spec = collections[v.module]!;
+          path = at(
+            segments[v.module],
+            v.category && spec.categories
+              ? await docSlug(spec.categories, v.category)
+              : undefined,
+            v.page > 1 ? `trang-${v.page}` : undefined,
+          );
+          break;
+        }
+        case "detail":
+          path = at(
+            segments[v.module],
+            await docSlug(collections[v.module]!.collection, v.doc),
+          );
+          break;
+      }
+      return [locale, path] as const;
+    }),
+  );
+  return Object.fromEntries(entries);
+}
 
 // Every page also gets og:title / og:description / og:url from its own.
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const meta = await viewMetadata({ params });
   const { site: host, slug } = await params;
-  const found = await view(host, slug.join("/"));
-  return found ? withOpenGraph(meta, siteName(found.data.shell)) : meta;
+  const found = await viewOrStop(host, slug.join("/"));
+  return found && "data" in found
+    ? withOpenGraph(meta, siteName(found.data.shell))
+    : meta;
 }
 
 async function viewMetadata({ params }: Params): Promise<Metadata> {
   const { site: host, slug } = await params;
-  const found = await view(host, slug.join("/"));
-  if (!found) return {};
+  const found = await viewOrStop(host, slug.join("/"));
+  if (!found || !("data" in found)) return {};
   const { data, view: v } = found;
-  const path = `/${slug.join("/")}`;
-  const base = { alternates: { canonical: path } };
+  const parts = partsOf(data, slug.join("/"));
+  const path = withPrefix(data.site.prefix, `/${parts.join("/")}`);
+  const base = {
+    alternates: languageAlternates(
+      data,
+      path,
+      await alternatePaths(data, v, parts),
+    ),
+  };
   const name = siteName(data.shell);
   switch (v.kind) {
     case "about":
@@ -338,8 +491,8 @@ function PageFrame({
 
 export default async function SubPage({ params }: Params) {
   const { site: host, slug } = await params;
-  const found = await view(host, slug.join("/"));
-  if (!found) notFound();
+  const found = await viewOrStop(host, slug.join("/"));
+  if (!found || !("data" in found)) notFound();
   const { data, view: v } = found;
   const { content, contact } = data;
 
@@ -409,7 +562,7 @@ export default async function SubPage({ params }: Params) {
     return (
       <PageFrame title={v.label} trail={[]} siteUrl={siteUrl}>
         <div className="container page">
-          <PricingTables tables={v.tables} cta={v.cta} english={v.english} />
+          <PricingTables tables={v.tables} cta={v.cta} locale={v.locale} />
         </div>
       </PageFrame>
     );

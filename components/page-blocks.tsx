@@ -171,7 +171,7 @@ function Block({
   data: SiteData;
   aboutHref?: string;
 }) {
-  const link = (value: unknown) => resolveLink(str(value), data.routes);
+  const link = (value: unknown) => resolveLink(str(value), data.routes, data.moduleOf, data.site.prefix);
   switch (block.blockType) {
     case "hero": {
       const slides: HeroSlide[] = arr(block.slides)

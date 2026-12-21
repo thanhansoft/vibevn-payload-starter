@@ -73,6 +73,9 @@ describe("resolveSite", () => {
       apiBase: "https://core.infocom.vn",
       siteUrl: "https://minh-phat.vibevn.app",
       locale: "vi",
+      defaultLocale: "vi",
+      locales: ["vi"],
+      prefix: "",
       demo: false,
       infocomHost: "minh-phat.infocom.vn",
     });

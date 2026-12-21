@@ -6,7 +6,14 @@ import { Icon } from "@/components/icon";
 
 // Header search: a large input in a dialog, with popular keywords below.
 // Results are on /tim-kiem (Payload's search across the site).
-export function SearchDialog({ keywords }: { keywords: string[] }) {
+export function SearchDialog({
+  keywords,
+  action = "/tim-kiem",
+}: {
+  keywords: string[];
+  // The search page in the language being viewed ("/ko/tim-kiem").
+  action?: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -32,7 +39,7 @@ export function SearchDialog({ keywords }: { keywords: string[] }) {
           if (event.target === dialog.current) dialog.current?.close();
         }}
       >
-        <form action="/tim-kiem" method="get" role="search">
+        <form action={action} method="get" role="search">
           <label className="visually-hidden" htmlFor="site-search">
             Tìm kiếm
           </label>
@@ -56,7 +63,7 @@ export function SearchDialog({ keywords }: { keywords: string[] }) {
               {keywords.map((keyword) => (
                 <a
                   key={keyword}
-                  href={`/tim-kiem?q=${encodeURIComponent(keyword)}`}
+                  href={`${action}?q=${encodeURIComponent(keyword)}`}
                 >
                   #{keyword}
                 </a>
