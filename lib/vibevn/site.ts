@@ -87,13 +87,32 @@ export async function resolveSite(
         "",
       ),
       siteUrl: `https://${host}`,
-      locale: "vi",
+      locale: await demoLocale(env, fetcher),
       demo: true,
       ...(cleanHost(env.VIBEVN_DEMO_INFOCOM_HOST)
         ? { infocomHost: cleanHost(env.VIBEVN_DEMO_INFOCOM_HOST) }
         : {}),
     };
   return null;
+}
+
+// The demo tenant's language: VIBEVN_DEMO_LOCALE when set, otherwise the
+// tenant's own (an English template's demo is an English tenant, and its
+// pages have their text in "en" only). Vietnamese when Payload is not there.
+async function demoLocale(
+  env: NodeJS.ProcessEnv,
+  fetcher: Fetcher,
+): Promise<"vi" | "en"> {
+  const set = env.VIBEVN_DEMO_LOCALE?.trim().toLowerCase();
+  if (set === "en" || set === "vi") return set;
+  const infocomHost = cleanHost(env.VIBEVN_DEMO_INFOCOM_HOST);
+  if (!infocomHost) return "vi";
+  const lookup = (await getTenantLookup(
+    (env.INFOCOM_API_BASE ?? "https://core.infocom.vn").replace(/\/+$/, ""),
+    infocomHost,
+    { fetcher },
+  ).catch(() => null)) as (TenantLookup & { locale?: string }) | null;
+  return (lookup?.locale ?? lookup?.defaultLocale) === "en" ? "en" : "vi";
 }
 
 export function clientFor(site: Site) {
