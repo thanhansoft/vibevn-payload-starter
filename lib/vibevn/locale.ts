@@ -71,6 +71,12 @@ export function pickLanguage(
   return { ...base, locale: defaultLocale, prefix: "", extra: lang };
 }
 
+// The search page's address in a language, before the prefix: Vietnamese
+// keeps /tim-kiem, every other language has /search (/ko/search; /search on
+// a site whose default is English).
+export const searchPath = (locale: string) =>
+  locale.toLowerCase() === "vi" ? "/tim-kiem" : "/search";
+
 const internal = (href: string) => href.startsWith("/") && !href.startsWith("//");
 
 // A link of the site's own for the language being viewed: "/" -> "/ko",

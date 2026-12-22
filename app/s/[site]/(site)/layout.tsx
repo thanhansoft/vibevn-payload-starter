@@ -9,12 +9,13 @@ import { Icon } from "@/components/icon";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LanguageSwitch } from "@/components/language-switch";
-import { languageName, prefixOf } from "@/lib/vibevn/locale";
+import { languageName, prefixOf, searchPath } from "@/lib/vibevn/locale";
 import type { CSSProperties, ReactNode } from "react";
 
 import { loadSite, shopOf, telHref } from "@/lib/data";
 import { SiteFooterColumns } from "@/components/site-footer";
 import { fitMenu } from "@/lib/vibevn/fit-menu";
+import { siteName } from "@/lib/seo";
 
 // Pages are made on the first visit and kept 60 s per site (ISR); VibeVN's
 // webhook refreshes a tenant's pages as soon as the customer publishes.
@@ -35,7 +36,7 @@ export async function generateMetadata({
   const data = await loadSite((await params).site);
   if (!data) return {};
   const { site, shell, content } = data;
-  const name = shell.branding.fullName || shell.branding.shortName;
+  const name = siteName(shell, site.locale !== site.defaultLocale);
   return {
     metadataBase: new URL(site.siteUrl),
     title: {
@@ -122,7 +123,7 @@ export default async function SiteLayout({ children, params }: Props) {
               label={data.text.language}
             />
             <SearchDialog
-              action={data.link("/tim-kiem")} keywords={keywords} />
+              action={data.link(searchPath(data.site.locale))} keywords={keywords} />
             {shop ? (
               <CartButton
                 href={data.link(`/${shop.cartSlug}`)}

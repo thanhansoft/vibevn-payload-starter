@@ -11,7 +11,7 @@ export function SearchDialog({
   action = "/tim-kiem",
 }: {
   keywords: string[];
-  // The search page in the language being viewed ("/ko/tim-kiem").
+  // The search page in the language being viewed ("/ko/search").
   action?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);

@@ -7,6 +7,7 @@ import {
   seoTitle,
   titleText,
   withOpenGraph,
+  siteName,
 } from "./seo";
 
 describe("seoTitle", () => {
@@ -130,5 +131,35 @@ describe("meta image", () => {
 
   it("adds no twitter card without a picture", () => {
     expect(withOpenGraph({ title: "SP" }, "A").twitter).toBeUndefined();
+  });
+});
+
+describe("seoTitle with its own ending", () => {
+  it("keeps a title that already ends in its own \" | …\"", () => {
+    expect(
+      seoTitle("생산 역량 | 울트라텍 (ULTRATEK)", "CÔNG TY TNHH ULTRATEK"),
+    ).toEqual({ absolute: "생산 역량 | 울트라텍 (ULTRATEK)" });
+  });
+  it("still adds the name to a plain title", () => {
+    expect(seoTitle("Năng lực|sản xuất", "ULTRATEK")).toBe("Năng lực|sản xuất");
+  });
+});
+
+describe("siteName", () => {
+  const shell = {
+    branding: { fullName: "CÔNG TY TNHH ULTRATEK", shortName: "울트라텍" },
+  } as never;
+  it("keeps the legal name in the default language", () => {
+    expect(siteName(shell)).toBe("CÔNG TY TNHH ULTRATEK");
+    expect(siteName(shell, false)).toBe("CÔNG TY TNHH ULTRATEK");
+  });
+  it("takes the translated short name in another language", () => {
+    expect(siteName(shell, true)).toBe("울트라텍");
+  });
+  it("falls back to the legal name when there is no short name", () => {
+    const only = { branding: { fullName: "ULTRATEK", shortName: " " } } as never;
+    expect(siteName(only, true)).toBe("ULTRATEK");
+    const none = { branding: { fullName: "", shortName: "UT" } } as never;
+    expect(siteName(none)).toBe("UT");
   });
 });

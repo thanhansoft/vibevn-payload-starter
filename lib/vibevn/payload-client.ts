@@ -205,6 +205,10 @@ export interface PageResponse {
   pageContent?: Json;
   // The page's blocks ({ blockType, ... }); media fields come as objects.
   layout?: Array<{ blockType: string } & Record<string, unknown>>;
+  // "beforeLayout" or "afterLayout": where pageContent goes among the blocks.
+  pageContentPosition?: string;
+  // The page's trail, the last one being the page ({ label, url }).
+  breadcrumbs?: Array<{ label?: string; url?: string }>;
   updatedAt?: string;
 }
 

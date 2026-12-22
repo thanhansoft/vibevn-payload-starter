@@ -8,6 +8,7 @@ import {
   pickLanguage,
   splitSiteParam,
   withPrefix,
+  searchPath,
 } from "./locale";
 
 describe("the language segment in the path", () => {
@@ -150,5 +151,16 @@ describe("languageName", () => {
     expect(languageName("vi")).toBe("Tiếng Việt");
     expect(languageName("ko")).toBe("한국어");
     expect(languageName("en")).toBe("English");
+  });
+});
+
+describe("searchPath", () => {
+  it("keeps /tim-kiem in Vietnamese and /search in every other language", () => {
+    expect(searchPath("vi")).toBe("/tim-kiem");
+    expect(searchPath("VI")).toBe("/tim-kiem");
+    expect(searchPath("ko")).toBe("/search");
+    expect(searchPath("en")).toBe("/search");
+    expect(withPrefix("/ko", searchPath("ko"))).toBe("/ko/search");
+    expect(withPrefix("", searchPath("en"))).toBe("/search");
   });
 });

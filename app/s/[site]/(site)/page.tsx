@@ -37,7 +37,7 @@ export async function generateMetadata({
   const page = await data.client
     .getPage("home", data.site.locale)
     .catch(() => null);
-  const name = siteName(data.shell);
+  const name = siteName(data.shell, data.site.locale !== data.site.defaultLocale);
   return withOpenGraph(
     fullTitle(
       { alternates: languageAlternates(data, data.site.prefix || "/", homes), ...pageMeta(page?.meta, name) },

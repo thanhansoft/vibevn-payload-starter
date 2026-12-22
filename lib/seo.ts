@@ -10,9 +10,17 @@ type Meta =
   | null
   | undefined;
 
-// The name the layout's title template adds: "%s | <name>".
-export function siteName(shell: Shell) {
-  return shell.branding.fullName || shell.branding.shortName || "";
+// The name the layout's title template adds: "%s | <name>". The default
+// language keeps the legal name first (titles of running sites stay the
+// same); another language takes the short name, which Payload translates,
+// since the legal name has one spelling in every language.
+export function siteName(
+  shell: Pick<Shell, "branding">,
+  secondary = false,
+): string {
+  const { fullName, shortName } = shell.branding;
+  const first = secondary ? shortName?.trim() : fullName?.trim();
+  return first || fullName?.trim() || shortName?.trim() || "";
 }
 
 const plain = (text: string) =>
@@ -20,8 +28,10 @@ const plain = (text: string) =>
 
 // The customer's SEO title, or undefined when there is none. A title that
 // already names the business is shown as is ("Hồng Thái Store – Sửa điện
-// thoại" must not become "… | Hồng Thái Store"); any other title gets the
-// layout's " | <name>" like the template's own titles.
+// thoại" must not become "… | Hồng Thái Store"), and so is one that already
+// has its own " | …" ending (a translated title naming the business in that
+// language); any other title gets the layout's " | <name>" like the
+// template's own titles.
 export function seoTitle(
   title: string | undefined,
   name: string,
@@ -29,7 +39,9 @@ export function seoTitle(
   const text = title?.trim();
   if (!text) return undefined;
   const brand = plain(name);
-  return brand && plain(text).includes(brand) ? { absolute: text } : text;
+  return (brand && plain(text).includes(brand)) || / \| \S/.test(text)
+    ? { absolute: text }
+    : text;
 }
 
 export function seoDescription(meta: Meta) {

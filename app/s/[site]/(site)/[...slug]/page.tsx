@@ -54,6 +54,7 @@ import { attributesOf, variantsOf } from "@/lib/variants";
 import { languageAlternates } from "@/lib/alternates";
 import { prefixOf, withPrefix } from "@/lib/vibevn/locale";
 import type { Doc, FindResult } from "@/lib/vibevn/payload-client";
+import { hasPageText, pageHasContent, pageTitle } from "@/lib/page-view";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -82,6 +83,8 @@ type View =
       title: string;
       doc: {
         pageContent?: unknown;
+        pageContentPosition?: string;
+        layout?: unknown;
         meta?: { title?: string; description?: string; image?: unknown };
       };
     }
@@ -97,6 +100,9 @@ type View =
   | { kind: "detail"; module: string; base: string; label: string; doc: Doc };
 
 type Found = { data: SiteData; view: View } | { redirect: string } | null;
+
+const siteNameOf = (data: SiteData) =>
+  siteName(data.shell, data.site.locale !== data.site.defaultLocale);
 
 const decoded = (segment: string) => {
   try {
@@ -274,12 +280,23 @@ async function resolve(data: SiteData, parts: string[]): Promise<Found> {
   }
 
   if (parts.length === 1) {
-    const page = await client.getPage(first, site.locale);
-    if (page?.pageContent && plainText(page.pageContent as never, 20))
-      return {
-        data,
-        view: { kind: "page", title: page.meta?.title || first, doc: page },
-      };
+    const [page, found] = await Promise.all([
+      client.getPage(first, site.locale),
+      findBySlug(data, "pages", first).catch(() => null),
+    ]);
+    if (!page || !pageHasContent(page)) return null;
+    // An address with another language's slug (/ko/nha-may-cong-nghe) goes
+    // to this language's own (/ko/facilities-and-technology).
+    const own = found?.moved ?? found?.doc.slug;
+    if (own && own !== first) return { redirect: `/${own}` };
+    return {
+      data,
+      view: {
+        kind: "page",
+        title: pageTitle(page, found?.doc.title, first),
+        doc: page,
+      },
+    };
   }
   return null;
 }
@@ -372,7 +389,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { site: host, slug } = await params;
   const found = await viewOrStop(host, slug.join("/"));
   return found && "data" in found
-    ? withOpenGraph(meta, siteName(found.data.shell))
+    ? withOpenGraph(meta, siteNameOf(found.data))
     : meta;
 }
 
@@ -390,7 +407,7 @@ async function viewMetadata({ params }: Params): Promise<Metadata> {
       await alternatePaths(data, v, parts),
     ),
   };
-  const name = siteName(data.shell);
+  const name = siteNameOf(data);
   switch (v.kind) {
     case "about":
       // The about page's own SEO fields (Payload Pages) come first.
@@ -433,7 +450,9 @@ async function viewMetadata({ params }: Params): Promise<Metadata> {
         ...base,
         title: seoTitle(v.doc.meta?.title, name) ?? v.title,
         description:
-          v.doc.meta?.description || plainText(v.doc.pageContent as never),
+          v.doc.meta?.description ||
+          plainText(v.doc.pageContent as never) ||
+          blocksText(v.doc.layout),
         ...imageMeta(v.doc.meta),
       };
     case "index":
@@ -568,14 +587,22 @@ export default async function SubPage({ params }: Params) {
     );
   }
 
-  if (v.kind === "page")
+  if (v.kind === "page") {
+    const blocks = usableLayout(v.doc.layout);
+    const text = hasPageText(v.doc.pageContent) && (
+      <div className="container page narrow article">
+        <RichText value={v.doc.pageContent as never} />
+      </div>
+    );
+    const before = v.doc.pageContentPosition === "beforeLayout";
     return (
       <PageFrame title={v.title} trail={[]} siteUrl={siteUrl}>
-        <div className="container page narrow article">
-          <RichText value={v.doc.pageContent as never} />
-        </div>
+        {before && text}
+        {blocks.length > 0 && <PageBlocks blocks={blocks} data={data} />}
+        {!before && text}
       </PageFrame>
     );
+  }
 
   const moduleCrumb = { label: v.label, href: `/${v.base}` };
   if (v.kind === "index") {
@@ -807,4 +834,15 @@ export default async function SubPage({ params }: Params) {
       </div>
     </PageFrame>
   );
+}
+
+// A page of blocks only: the first block's text, for the meta description.
+function blocksText(layout: unknown): string {
+  for (const block of usableLayout(layout)) {
+    const content = (block as { content?: { description?: unknown } }).content;
+    const text = content?.description;
+    if (typeof text === "string" && text.trim())
+      return text.replace(/\s+/g, " ").trim().slice(0, 160);
+  }
+  return "";
 }
