@@ -121,6 +121,7 @@ export interface Shell {
 }
 
 export interface CustomData<T> {
+  locale?: string | null;
   tenantId: string;
   format: string | null;
   template: string | null;
@@ -245,6 +246,11 @@ export const tenantTag = (tenantId: string) => `tenant:${tenantId}`;
 // the change is served.
 export function setRevision(tenantId: string, revision: string) {
   revisions.set(tenantId, revision.slice(0, 40));
+  // Drop last-good custom data for every locale, including the default URL.
+  const path = `/api/public/tenant/${encodeURIComponent(tenantId)}/custom-data?`;
+  for (const key of lastGood.keys()) {
+    if (key.includes(path)) lastGood.delete(key);
+  }
 }
 
 export function forgetCache() {
@@ -320,8 +326,8 @@ export function createPayloadClient(options: ClientOptions) {
     getPage: (slug: string, locale = "vi") =>
       get<PageResponse>(`/api/public/tenant/${t}/page`, { locale, slug }),
 
-    getCustomData: <T = Record<string, Json>>() =>
-      get<CustomData<T>>(`/api/public/tenant/${t}/custom-data`),
+    getCustomData: <T = Record<string, Json>>(locale?: string) =>
+      get<CustomData<T>>(`/api/public/tenant/${t}/custom-data`, { locale }),
 
     // Free query on a public collection, always limited to this tenant.
     find: <T = Doc>(

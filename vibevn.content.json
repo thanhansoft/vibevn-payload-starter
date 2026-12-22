@@ -1,4 +1,5 @@
 {
+  "helpBox": { "title": null, "text": null },
   "theme": {
     "primaryColor": "#0369a1",
     "secondaryColor": "#0f172a"

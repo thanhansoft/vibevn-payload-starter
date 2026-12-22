@@ -30,6 +30,30 @@ function fetcherOf(
 beforeEach(() => forgetCache());
 
 describe("payload client", () => {
+  it("isolates custom data by locale and invalidates all translations together", async () => {
+    const base = { data: { title: "Default" }, locale: null };
+    const ko = { data: { title: "Korean" }, locale: "ko" };
+    const fetcher = fetcherOf(
+      Response.json(base),
+      Response.json(ko),
+      ...Array.from({ length: 4 }, () => new Response("", { status: 503 })),
+    );
+    const client = createPayloadClient({ apiBase, tenantId, fetcher });
+    await client.getCustomData();
+    await client.getCustomData("ko");
+    const calls = fetcher.mock.calls as unknown as Call[];
+    const url = `${apiBase}api/public/tenant/${tenantId}/custom-data`;
+    expect(calls[0]![0]).toBe(url);
+    expect(calls[1]![0]).toBe(`${url}?locale=ko`);
+    for (const [, init] of calls)
+      expect(init.next?.tags).toEqual([`tenant:${tenantId}`]);
+    expect(await client.getCustomData()).toEqual(base);
+    expect(await client.getCustomData("ko")).toEqual(ko);
+    setRevision(tenantId, "updated");
+    await expect(client.getCustomData()).rejects.toThrow("503");
+    await expect(client.getCustomData("ko")).rejects.toThrow("503");
+  });
+
   it("reads the shell with the tenant tag, 60 s ISR and a timeout", async () => {
     const shell = { tenantId, branding: { shortName: "VIBEVN DEMO" } };
     const fetcher = fetcherOf(Response.json(shell));

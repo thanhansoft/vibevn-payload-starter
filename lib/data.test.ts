@@ -17,6 +17,12 @@ import {
 } from "./data";
 
 describe("withDefaults", () => {
+  it("keeps localized help text and falls back per blank field", () => {
+    expect(withDefaults({}).helpBox).toEqual({ title: null, text: null });
+    expect(withDefaults({ helpBox: { title: "  ", text: "문의하기" } }).helpBox)
+      .toEqual({ title: null, text: "문의하기" });
+  });
+
   it("uses the template's text when the tenant has none", () => {
     expect(withDefaults({})).toEqual(defaults);
     expect(withDefaults(null)).toEqual(defaults);

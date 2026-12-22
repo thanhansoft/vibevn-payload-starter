@@ -7,6 +7,11 @@ import { cache } from "react";
 import { withPrefix } from "./locale";
 import { wordsFor, type Words } from "./words";
 
+// Like the locale, this copy belongs only to the current server render.
+export const requestHelpBox = cache(
+  (): { title: string | null; text: string | null } => ({ title: null, text: null }),
+);
+
 const current = cache(() => ({ locale: "vi", prefix: "" }));
 
 export function setRequestLanguage(locale: string, prefix: string) {

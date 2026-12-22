@@ -27,7 +27,7 @@ import {
   withPrefix,
 } from "@/lib/vibevn/locale";
 import { configHours, localHours } from "@/lib/vibevn/contact-facts";
-import { setRequestLanguage, t } from "@/lib/vibevn/request-language";
+import { requestHelpBox, setRequestLanguage, t } from "@/lib/vibevn/request-language";
 import { wordsFor, type Words } from "@/lib/vibevn/words";
 
 // The template's own text: vibevn.content.json, stored per business on
@@ -57,6 +57,7 @@ export interface ListBlock {
 }
 
 export interface Content {
+  helpBox: { title: string | null; text: string | null };
   announcementText: string | null;
   hero: { slides: Slide[] };
   stats: {
@@ -504,7 +505,7 @@ export const loadSite = cache(
     const isDefault = site.locale === site.defaultLocale;
     const [shell, custom, pages, aboutByLocale, hours] = await Promise.all([
       client.getShell(site.locale),
-      client.getCustomData(),
+      client.getCustomData(site.locale),
       policyPages(client, site),
       // The about page's slug in each language (it may be translated).
       Promise.all(
@@ -548,12 +549,14 @@ export const loadSite = cache(
         routes: segments,
         moduleOf,
       });
+    const content = withDefaults(custom?.data);
+    Object.assign(requestHelpBox(), content.helpBox);
     const text = wordsFor(site.locale);
     return {
       site,
       shell,
       contact: workingHours ? { ...contact, workingHours } : contact,
-      content: withDefaults(custom?.data),
+      content,
       routes,
       segments,
       segmentsByLocale,
