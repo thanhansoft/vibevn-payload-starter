@@ -1,4 +1,5 @@
 import { Icon } from "@/components/icon";
+import { cardImage, imgSet, cardSizes } from "@/lib/card-image";
 import type { Doc } from "@/lib/vibevn/payload-client";
 import { imageUrl, oldPriceText, priceText } from "@/lib/data";
 import { videoThumb } from "@/lib/video";
@@ -28,11 +29,8 @@ export function Cards({
   return (
     <div className="cards">
       {docs.map((doc) => {
-        const image = video
-          ? videoThumb(doc)
-          : (imageUrl(
-              doc.image?.sizes?.grid_3x2 ?? doc.image?.sizes?.thumbnail,
-            ) ?? imageUrl(doc.image));
+        const imagePic = video ? undefined : cardImage(doc.image);
+        const image = video ? videoThumb(doc) : imagePic?.src;
         return (
           <a
             key={doc.id}
@@ -43,6 +41,7 @@ export function Cards({
               <span className="card-media">
                 <img
                   src={image}
+                  {...imgSet(imagePic, cardSizes.cards)}
                   alt={doc.image?.alt || doc.title}
                   loading="lazy"
                 />

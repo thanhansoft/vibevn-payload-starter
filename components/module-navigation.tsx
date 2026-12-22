@@ -1,6 +1,7 @@
 import { Icon } from "@/components/icon";
 import { imageUrl } from "@/lib/data";
 import type { Doc } from "@/lib/vibevn/payload-client";
+import { cardImage, imgSet } from "@/lib/card-image";
 
 export function CategoryLinks({
   base,
@@ -83,14 +84,15 @@ export function DetailSidebar({
           </h2>
           <ul className="featured-links">
             {featured.map((post) => {
-              const image =
-                imageUrl(post.image?.sizes?.thumbnail) ?? imageUrl(post.image);
+              const imagePic = cardImage(post.image);
+              const image = imagePic?.src;
               return (
                 <li key={post.id}>
                   <a href={`/${newsBase}/${post.slug}`}>
                     {image && (
                       <img
                         src={image}
+                        {...imgSet(imagePic, "72px")}
                         width="64"
                         height="52"
                         loading="lazy"
