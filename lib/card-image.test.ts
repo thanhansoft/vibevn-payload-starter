@@ -54,3 +54,14 @@ describe("cardSrc", () => {
     expect(cardSrc("https://img.test/y.jpg", 200)).toBe("https://img.test/y.jpg");
   });
 });
+
+describe("photoAttrs", () => {
+  it("resizes a CDN URL and keeps any other URL", async () => {
+    const { photoAttrs } = await import("./card-image");
+    const cdnAttrs = photoAttrs(cdn, "300px");
+    expect(cdnAttrs.src).toBe(next(640));
+    expect(cdnAttrs.sizes).toBe("300px");
+    expect(cdnAttrs.srcSet).toContain(next(384) + " 384w");
+    expect(photoAttrs("https://img.test/y.jpg", "300px")).toEqual({ src: "https://img.test/y.jpg" });
+  });
+});

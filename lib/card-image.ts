@@ -93,3 +93,9 @@ export function cardSrc(image: unknown, width: number): string | undefined {
     .find((entry) => entry.width >= width);
   return enough?.url ?? picture.src;
 }
+
+// <img> attributes for a photo known only by its URL (a banner, a slide).
+export function photoAttrs(url: string, sizes: string): { src: string; srcSet?: string; sizes?: string } {
+  const picture = cardImage(url);
+  return picture ? { src: picture.src, ...imgSet(picture, sizes) } : { src: url };
+}
