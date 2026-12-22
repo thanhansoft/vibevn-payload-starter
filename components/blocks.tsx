@@ -4,24 +4,32 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@/components/icon";
 import type { Content } from "@/lib/data";
+import { BrandTitle } from "@/components/brand-title";
+import type { Brand } from "@/lib/home-seo";
 
 export function SectionHead({
   tagline,
   title,
+  brand,
   description,
   action,
 }: {
   tagline?: string;
   title?: string;
+  // The home page's H1 (the business name) in place of the title, which
+  // then shows below it as a smaller line.
+  brand?: string | undefined;
   description?: string;
   action?: ReactNode;
 }) {
-  if (!tagline && !title && !description && !action) return null;
+  if (!tagline && !title && !description && !action && !brand) return null;
   return (
     <div className="section-head">
       <div>
         {tagline && <p className="tagline">{tagline}</p>}
-        {title && <h2>{title}</h2>}
+        {brand ? (
+          <BrandTitle brand={{ name: brand, names: [] }} title={title ?? ""} />
+        ) : title && <h2>{title}</h2>}
         {description && <p className="lead">{description}</p>}
       </div>
       {action}
@@ -80,9 +88,13 @@ export function Features({ block }: { block: Content["features"] }) {
 
 export function About({
   block,
+  brand,
   href,
 }: {
   block: Content["about"];
+  // The home page's H1: the business name, and the names taken out of the
+  // old title shown under it.
+  brand?: Brand | undefined;
   href?: string;
 }) {
   if (!block.title && !block.description) return null;
@@ -106,7 +118,9 @@ export function About({
         )}
         <div>
           {block.tagline && <p className="tagline">{block.tagline}</p>}
-          {block.title && <h2>{block.title}</h2>}
+          {brand ? (
+            <BrandTitle brand={brand} title={block.title} />
+          ) : block.title && <h2>{block.title}</h2>}
           {paragraphs.slice(0, 2).map((text) => (
             <p key={text}>{text}</p>
           ))}

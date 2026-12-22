@@ -24,7 +24,15 @@ export interface HeroSlide {
 
 const interval = 5000;
 
-export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
+export function HeroSlider({
+  slides,
+  brand,
+}: {
+  slides: HeroSlide[];
+  // The home page's H1 when it has no about block: the business name in a
+  // small line above the slogan.
+  brand?: string | undefined;
+}) {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -83,13 +91,15 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           aria-label={`${current + 1} / ${count}`}
         >
           {slide.badge && <p className="hero-badge">{slide.badge}</p>}
-          <h1>
+          {brand && <h1 className="hero-brand">{brand}</h1>}
+          {/* The slogan looks like a heading; the page's H1 is the name. */}
+          <p className="as-h1">
             {slide.headline}{" "}
             {slide.highlight && (
               <span className="highlight">{slide.highlight}</span>
             )}{" "}
             {slide.headline2}
-          </h1>
+          </p>
           {slide.description && <p className="lead">{slide.description}</p>}
           {slide.specs.length > 0 && (
             <ul className="hero-specs">

@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 import { PageBlocks } from "@/components/page-blocks";
 import { blocksFromContent, usableLayout } from "@/lib/blocks";
 import { loadSite } from "@/lib/data";
-import { fullTitle, pageMeta, siteName, withOpenGraph } from "@/lib/seo";
+import { fullTitle, siteName, withOpenGraph } from "@/lib/seo";
 import { languageAlternates } from "@/lib/alternates";
 import { prefixOf } from "@/lib/vibevn/locale";
 import SubPage, {
   generateMetadata as subPageMetadata,
 } from "./[...slug]/page";
+import { HiddenH1 } from "@/components/home-h1";
+import { homeBrand, homeMeta } from "@/lib/home-meta";
+import { withBrand } from "@/lib/home-seo";
 
 export const revalidate = 60;
 
@@ -40,7 +43,7 @@ export async function generateMetadata({
   const name = siteName(data.shell, data.site.locale !== data.site.defaultLocale);
   return withOpenGraph(
     fullTitle(
-      { alternates: languageAlternates(data, data.site.prefix || "/", homes), ...pageMeta(page?.meta, name) },
+      { alternates: languageAlternates(data, data.site.prefix || "/", homes), ...homeMeta(data, page, name) },
       name,
     ),
     name,
@@ -67,7 +70,8 @@ export default async function Home({
   const blocks = layout.length ? layout : blocksFromContent(data.content);
   return (
     <main id="main-content">
-      <PageBlocks blocks={blocks} data={data} aboutHref="/gioi-thieu" />
+      <HiddenH1 blocks={blocks} data={data} />
+      <PageBlocks blocks={withBrand(blocks, homeBrand(data))} data={data} aboutHref="/gioi-thieu" />
     </main>
   );
 }

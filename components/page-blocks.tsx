@@ -27,6 +27,7 @@ import {
   type SiteData,
 } from "@/lib/data";
 import { RichText } from "@/lib/vibevn/lexical";
+import { brandOf } from "@/lib/home-seo";
 
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 const arr = (value: unknown): Record<string, any>[] =>
@@ -194,7 +195,8 @@ function Block({
               !!action.href && !!action.label,
           ),
         }));
-      return <HeroSlider slides={slides} />;
+      return <HeroSlider
+          brand={brandOf(block)?.name} slides={slides} />;
     }
     case "stats":
       return (
@@ -237,6 +239,7 @@ function Block({
       const badge = block.floatingBadge ?? {};
       return (
         <About
+          brand={brandOf(block)}
           block={{
             tagline: str(content.tagline),
             title: str(content.title),

@@ -61,22 +61,22 @@ a {
 }
 h1,
 h2,
-h3 {
+h3, .as-h1, .as-h2 {
   font-family: var(--font-heading), var(--font-body), sans-serif;
   font-weight: 700;
   margin: 0 0 0.6em;
   line-height: 1.15;
 }
 h1,
-h2 {
+h2, .as-h1, .as-h2 {
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-h1 {
+h1, .as-h1 {
   font-size: clamp(2.25rem, 5.2vw, 4.75rem);
   font-weight: 700;
 }
-h2 {
+h2, .as-h2 {
   font-size: clamp(1.65rem, 3.4vw, 2.8rem);
   font-weight: 700;
 }
@@ -395,7 +395,7 @@ section {
 .section-head > div {
   max-width: 68ch;
 }
-.section-head h2 {
+.section-head h2, .section-head .as-h2 {
   margin-bottom: 0.25em;
 }
 .cards {
@@ -440,7 +440,7 @@ section {
   align-items: flex-start;
   padding: 20px;
 }
-.card-body h2 {
+.card-body h2, .card-body .as-h2 {
   font-size: 1.23rem;
   letter-spacing: -0.02em;
   text-wrap: wrap;
@@ -461,7 +461,7 @@ section {
   margin-top: auto;
   padding-top: 6px;
 }
-.benefits h2 {
+.benefits h2, .benefits .as-h2 {
   max-width: 24ch;
 }
 .benefits-grid {
@@ -548,7 +548,7 @@ section {
   gap: 12px 36px;
 }
 @media (min-width: 768px) {
-  .faq:has(> h2) {
+  .faq:has(> h2), .faq:has(> .as-h2) {
     grid-template-columns: 1fr 2fr;
   }
 }
@@ -581,13 +581,13 @@ section {
     var(--tint)
   );
 }
-.page-masthead h1 {
+.page-masthead h1, .page-masthead .as-h1 {
   margin: 12px 0 0;
   max-width: 34ch;
   font-size: clamp(1.65rem, 3.5vw, 3rem);
   text-wrap: pretty;
 }
-.page-masthead h1[data-long-title] {
+.page-masthead h1[data-long-title], .page-masthead .as-h1[data-long-title] {
   max-width: 46ch;
   font-size: clamp(1.4rem, 2.8vw, 2.35rem);
 }
@@ -772,7 +772,7 @@ section {
   color: var(--tech-glow);
 }
 .footer strong,
-.footer h2 {
+.footer h2, .footer .as-h2 {
   color: white;
 }
 .footer a {
@@ -781,7 +781,7 @@ section {
 .footer :focus-visible {
   outline-color: white;
 }
-.footer h2 {
+.footer h2, .footer .as-h2 {
   font-size: 1rem;
   letter-spacing: 0;
 }
@@ -979,7 +979,7 @@ section {
   border-radius: var(--radius);
   background: white;
 }
-.detail-panel h2 {
+.detail-panel h2, .detail-panel .as-h2 {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -991,7 +991,7 @@ section {
   font-size: 1.05rem;
   letter-spacing: -0.02em;
 }
-.detail-panel h2 svg {
+.detail-panel h2 svg, .detail-panel .as-h2 svg {
   flex: none;
   width: 19px;
   height: 19px;
@@ -1071,7 +1071,7 @@ section {
   grid-column: 1 / -1;
   padding: 0;
 }
-.contact-map h2 {
+.contact-map h2, .contact-map .as-h2 {
   font-size: clamp(1.4rem, 2.7vw, 2rem);
 }
 .contact-map iframe {
@@ -1092,7 +1092,7 @@ section {
   background: var(--soft);
 }
 .contact-channels h2,
-.contact-message h2 {
+.contact-message h2, .contact-channels .as-h2, .contact-message .as-h2 {
   text-wrap: wrap;
   font-size: clamp(1.4rem, 2.7vw, 2rem);
 }
@@ -1190,7 +1190,7 @@ section {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
-.hero h1 {
+.hero h1, .hero .as-h1 {
   max-width: 15ch;
   margin-bottom: 16px;
   font-size: clamp(2.375rem, 4.55vw, 4.4rem);
@@ -1625,7 +1625,7 @@ section {
 .quote-drawer-header {
   justify-content: space-between;
 }
-.quote-drawer-header h2 {
+.quote-drawer-header h2, .quote-drawer-header .as-h2 {
   margin: 0;
   font-size: 1.45rem;
 }
@@ -1826,7 +1826,7 @@ a.quote-drawer-item:hover {
   border-radius: var(--radius);
   background: var(--soft);
 }
-.selected-products h2 {
+.selected-products h2, .selected-products .as-h2 {
   font-size: 1.2rem;
 }
 .selected-products ul {
@@ -1898,7 +1898,7 @@ a.quote-drawer-item:hover {
 .estimate {
   margin-bottom: 28px;
 }
-.estimate h2 {
+.estimate h2, .estimate .as-h2 {
   font-size: 1.2rem;
 }
 .estimate ul {
@@ -2239,7 +2239,7 @@ a.cart-title:hover {
   border-radius: var(--radius);
   background: var(--wash);
 }
-.cart-form h2 {
+.cart-form h2, .cart-form .as-h2 {
   margin: 0;
   font-size: 1.25rem;
 }
@@ -2370,4 +2370,48 @@ a.cart-title:hover {
 }
 .contact-channel dd {
   white-space: pre-line;
+}
+
+/* Home page SEO: the business name is the page's one H1 (lib/home-seo.ts).
+   Without an about block it sits in a small line above the hero slogan; the
+   slogan (p.as-h1) and the name in the about block (h1.as-h2) take the h1 /
+   h2 look through the ".as-h1" / ".as-h2" copies of the heading selectors. */
+.site :is(h1, p).hero-brand.hero-brand {
+  max-width: none;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: inherit;
+  opacity: 0.85;
+}
+.site :is(h1, p).hero-brand.hero-brand::before,
+.site :is(h1, p).hero-brand.hero-brand::after {
+  content: none;
+}
+.site .brand-subtitle.brand-subtitle {
+  margin: -0.2em 0 0.9em;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: inherit;
+  opacity: 0.8;
+  text-wrap: balance;
+}
+
+/* The hidden home H1 (components/home-h1.tsx) when no block carries it. */
+.site h1.sr-only, /* The hidden home H1 (components/home-h1.tsx) when no block carries it. */
+.site .as-h1.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
